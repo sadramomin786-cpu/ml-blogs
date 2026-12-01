@@ -1,0 +1,2 @@
+# The interactive website and Python demo use only built-in browser/Python features.
+# No third-party Python packages are required.
