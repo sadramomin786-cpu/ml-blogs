@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+<title>Logistic Regression: Will It Rain Next Hour?</title>
+<style>
+:root{--bg:#f7f8fa;--ink:#1d2733;--mute:#5b6775;--line:#d9dee5;--blue:#2457a6;--orange:#d9822b;--green:#28794d;--red:#b94136;--card:#fff;--eq:#eef2f8;--btntxt:#fff;--okbg:#e3f3e6;--badbg:#fbe4e1}
+:root[data-theme=dark]{--bg:#12171d;--ink:#e6ebf1;--mute:#9aa6b3;--line:#2c3540;--blue:#6ea0f0;--orange:#f0a050;--green:#70c695;--red:#ff8879;--card:#1a212a;--eq:#1f2a38;--btntxt:#10161d;--okbg:#1d3a25;--badbg:#44211c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header,main,footer{max-width:1100px;margin:0 auto;padding:0 24px}header{padding:42px 30px 30px;margin-top:24px;background:linear-gradient(135deg,#132b4f 0%,#2457a6 58%,#3788a5 100%);color:#fff;border-radius:24px;box-shadow:0 18px 48px rgba(26,57,100,.18)}header .sub{color:#e2ecfb;max-width:800px;font-size:1.05rem}header h1{font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:clamp(2rem,4vw,3rem);letter-spacing:-.04em;max-width:900px}header nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:22px}header nav a{margin:0;color:#fff;background:rgba(255,255,255,.12);padding:7px 11px;border:1px solid rgba(255,255,255,.2);border-radius:999px}header nav a:hover{background:rgba(255,255,255,.22);text-decoration:none}header button.alt{background:#fff;color:#17345e;border-color:#fff}
+h1,h2{font-family:Georgia,'Times New Roman',serif;line-height:1.25}h1{font-size:2rem;margin:0 0 8px}h2{font-size:1.55rem;margin:48px 0 12px;letter-spacing:-.02em}main{padding-top:12px}.toc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin:22px 0 26px;box-shadow:0 8px 24px rgba(30,50,80,.045)}.toc h2{font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:1.15rem;margin:0 0 10px;letter-spacing:0}.toc ol{margin:0;padding-left:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:6px 24px}.toc a{color:var(--blue);text-decoration:none}.toc a:hover{text-decoration:underline}main>p{max-width:940px}nav a{margin-right:14px;color:var(--blue);text-decoration:none;font-size:.95rem}nav a:hover{text-decoration:underline}.sub{color:var(--mute);margin:0 0 14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:16px 0;box-shadow:0 8px 24px rgba(30,50,80,.045)}.eq{font-family:Georgia,serif;font-size:1.1rem;padding:14px 18px;background:var(--eq);border-left:3px solid var(--blue);border-radius:0 12px 12px 0;margin:12px 0;overflow-x:auto}canvas{width:100%;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;display:block;box-shadow:0 3px 12px rgba(20,40,70,.04)}label{display:block;margin:8px 0 2px;font-size:.95rem}input[type=range]{width:100%}button,select,input[type=number]{font:inherit;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}button{background:var(--blue);color:var(--btntxt);border-color:var(--blue);cursor:pointer;font-weight:650;transition:transform .15s,filter .15s}button:hover{filter:brightness(1.06);transform:translateY(-1px)}button.alt{background:var(--card);color:var(--blue)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #9bb8e6;outline-offset:1px}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 15px;box-shadow:0 4px 14px rgba(30,50,80,.035)}.stat b{display:block;font-size:1.45rem;letter-spacing:-.03em;color:var(--blue)}.stat span{font-size:.85rem;color:var(--mute)}.status{font-size:.9rem;color:var(--mute);line-height:1.5}.status.good{color:var(--green)}.status.warn{color:var(--orange)}pre{background:#0f141a;border:1px solid var(--line);color:#e8edf3;padding:14px;border-radius:12px;overflow-x:auto;font-size:.85rem;line-height:1.5}.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);margin:8px 0;border-radius:10px;padding:11px 14px;transition:transform .15s,border-color .15s}.opt:hover:not(:disabled){transform:translateY(-1px);border-color:var(--blue)}.opt:disabled{cursor:default}.opt.ok{background:var(--okbg);border-color:#4a9a5b}.opt.bad{background:var(--badbg);border-color:#c4584a}footer{padding:36px 24px 54px;color:var(--mute);font-size:.88rem}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.mini{font-size:.88rem;color:var(--mute)}.prediction{border:1px solid var(--line);background:var(--eq);padding:14px;border-radius:12px;margin:12px 0}.prediction strong{font-size:1.5rem;color:var(--blue)}.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.85rem;font-weight:700;border:1px solid var(--line)}#quizbox{min-height:180px}select,input[type=number]{min-height:42px}.fieldgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px}.metricnote{font-size:.82rem;color:var(--mute)}
+@media(max-width:640px){header{margin:12px 12px 0;padding:26px 20px;border-radius:18px}header,main,footer{padding-left:18px;padding-right:18px}.box{padding:15px}.row{align-items:flex-start}.row button{flex:1}.two,.three{grid-template-columns:1fr}h1{font-size:1.6rem}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Logistic Regression: Will It Rain in the Next Hour?</h1>
+  <p class="sub">A second-year data science mini project. Train a binary classifier with recent hourly weather data, inspect its probability estimates, and evaluate it on later hours the model did not train on.</p>
+  <nav><a href="#theory">Theory</a><a href="#sigmoid">Sigmoid demo</a><a href="#assump">Assumptions</a><a href="#lab">Live lab</a><a href="#code">Python</a><a href="#quiz">Quiz</a><button id="theme" class="alt" type="button" aria-label="Toggle dark mode">Dark mode</button></nav>
+</header>
+<main>
+<section class="toc" aria-labelledby="toc-title"><h2 id="toc-title">Table of Contents</h2><ol>
+<li><a href="#theory">The model</a></li><li><a href="#sigmoid">How the sigmoid works</a></li><li><a href="#assump">Assumptions and limitations</a></li><li><a href="#lab">Live weather lab</a></li><li><a href="#code">Python version</a></li><li><a href="#quiz">Quick quiz</a></li>
+</ol></section>
+
+<h2 id="theory">1. The model</h2>
+<p>Logistic regression predicts the probability of a binary outcome. Here, the target is <b>rain in the following hour</b>: 1 means hourly precipitation is greater than 0.1 mm; 0 means it is not. The predictors are temperature, relative humidity, cloud cover, sea-level pressure, and wind speed at the current hour.</p>
+<div class="eq">p = P(Y = 1 | x) = 1 / (1 + e<sup>−z</sup>) &nbsp; where &nbsp; z = β₀ + β₁x₁ + β₂x₂ + ... + β₅x₅</div>
+<p>The sigmoid function converts any real number into a probability between 0 and 1. A threshold converts that probability into a class. At a threshold of 0.50, probability ≥ 0.50 predicts “rain”; otherwise it predicts “no rain”. The threshold can be changed to trade off false alarms and missed rain.</p>
+<div class="eq">log(p / (1 − p)) = β₀ + β₁x₁ + ... + β₅x₅</div>
+<p>The coefficients are learned from labeled examples by minimising logistic loss (cross-entropy), not the squared-error objective used by ordinary linear regression.</p>
+
+<h2 id="sigmoid">2. How the sigmoid works</h2>
+<p>This small teaching demo uses cloud cover as a single illustrative predictor. Move the coefficient and intercept to reshape the S-curve, then change the cloud-cover value and decision threshold. This visual demo is separate from the five-feature live model below.</p>
+<div class="box">
+  <canvas id="curve" width="760" height="330" aria-label="Interactive logistic sigmoid curve"></canvas>
+  <div class="two">
+    <div><label for="intercept">Intercept β₀: <b id="b0val"></b></label><input id="intercept" type="range" min="-8" max="2" step="0.1" value="-4"></div>
+    <div><label for="coef">Cloud-cover coefficient β₁: <b id="b1val"></b></label><input id="coef" type="range" min="-0.08" max="0.16" step="0.005" value="0.08"></div>
+  </div>
+  <div class="two">
+    <div><label for="cloudDemo">Selected cloud cover: <b id="cloudVal"></b></label><input id="cloudDemo" type="range" min="0" max="100" step="1" value="50"></div>
+    <div><label for="threshold">Classification threshold: <b id="thresholdVal"></b></label><input id="threshold" type="range" min="10" max="90" step="5" value="50"></div>
+  </div>
+  <div class="stats"><div class="stat"><b id="demoProb">-</b><span>Estimated probability</span></div><div class="stat"><b id="demoClass">-</b><span>Threshold-based class</span></div><div class="stat"><b id="demoZ">-</b><span>Linear score z</span></div></div>
+</div>
+
+<h2 id="assump">3. Assumptions and limitations</h2>
+<div class="two">
+  <div class="box"><b>Binary target.</b> Each training example must have a clear 0/1 label. This project defines rain as precipitation over 0.1 mm in the next hour.</div>
+  <div class="box"><b>Predictor relationship.</b> Logistic regression assumes the log-odds of the outcome are approximately linear in the predictors. It does not require the target itself to follow a straight line.</div>
+  <div class="box"><b>Independent observations.</b> Consecutive weather hours are correlated, so this assumption is not fully satisfied. The time-based test split makes evaluation more realistic, but does not remove all dependence.</div>
+  <div class="box"><b>Enough examples and stable features.</b> Both rain and no-rain rows are needed. Highly redundant predictors or a very small number of rain events can make estimates unstable.</div>
+</div>
+<p><b>How the data is split.</b> The app downloads recent historical hourly data from Open-Meteo, trains on earlier hours, and evaluates on the newest 20% (or selected test share). It uses predictors at hour <i>t</i> to classify precipitation at hour <i>t + 1</i>; precipitation from the target hour is not used as a predictor.</p>
+<p><b>Important limitation.</b> Weather patterns change by city and season. Accuracy alone can look high when most hours have no rain, so also inspect precision, recall, F1, the class balance, and the confusion matrix. The live-condition probability is educational and is not an official forecast.</p>
+
+<h2 id="lab">4. Live weather lab</h2>
+<p>The historical archive is fetched when you run the lab. The selected 180-day period ends seven days before today to avoid relying on the newest, potentially incomplete archive hours. A separate Open-Meteo forecast request supplies a current/upcoming-hour weather snapshot for an illustrative probability estimate. Archive and forecast products can differ.</p>
+<div class="box">
+  <div class="row"><label for="city" style="margin:0">City</label><select id="city"></select><label for="hold" style="margin:0">Test share</label><select id="hold"><option value="20" selected>20%</option><option value="25">25%</option><option value="30">30%</option></select><button id="go">Fetch data & train</button><button id="csv" class="alt" type="button" disabled>Export CSV</button></div>
+  <div class="status" id="status" role="status" aria-live="polite">Ready. Select a city and run the lab.</div>
+</div>
+<div id="results" hidden>
+  <div class="eq" id="eqn"></div>
+  <div class="stats">
+    <div class="stat"><b id="accuracy">-</b><span>Test accuracy</span></div><div class="stat"><b id="precision">-</b><span>Test precision (rain)</span></div><div class="stat"><b id="recall">-</b><span>Test recall (rain)</span></div><div class="stat"><b id="f1">-</b><span>Test F1 score</span></div><div class="stat"><b id="base">-</b><span>Majority-class baseline accuracy</span></div><div class="stat"><b id="logloss">-</b><span>Test log loss (lower is better)</span></div>
+  </div>
+  <div class="box"><label for="liveThreshold">Live model decision threshold: <b id="liveThresholdVal">0.50</b></label><input id="liveThreshold" type="range" min="10" max="90" step="5" value="50"><p class="mini">Changing the threshold updates precision, recall, F1, accuracy, and the confusion matrix without retraining. These are held-out test results; for a formal final score, choose a threshold on validation data rather than tuning on the test set.</p></div>
+  <div class="two"><div><canvas id="probChart" width="500" height="300" aria-label="Predicted rain probability over test time"></canvas><p class="status">One dot per sampled test hour. Blue dots: no rain observed; orange dots: rain observed. The horizontal line is the decision threshold.</p></div><div><canvas id="matrix" width="500" height="300" aria-label="Confusion matrix"></canvas><p class="status">Rows are the observed class; columns are the predicted class. A false negative is a missed rain hour; a false positive is a rain warning when rain did not occur.</p></div></div>
+  <p id="report"></p>
+  <div class="box"><b>Current forecast-condition estimate</b><p class="mini">This estimates rain probability for the next hourly target interval using the latest available hourly predictor snapshot. The displayed forecast precipitation is for that same target hour.</p><div class="prediction"><strong id="currentProb">-</strong> <span id="currentClass" class="pill">Waiting for forecast</span></div><div class="status" id="currentDetails"></div></div>
+  <div class="box"><b>What-if calculator</b><p class="mini">Edit the conditions below to see how the fitted model changes its probability. Values outside the recent training ranges are extrapolations.</p>
+    <div class="fieldgrid"><div><label for="temp">Temperature (°C)</label><input id="temp" type="number" step="0.5" value="28"></div><div><label for="humidity">Relative humidity (%)</label><input id="humidity" type="number" min="0" max="100" step="1" value="75"></div><div><label for="cloud">Cloud cover (%)</label><input id="cloud" type="number" min="0" max="100" step="1" value="60"></div><div><label for="pressure">Sea-level pressure (hPa)</label><input id="pressure" type="number" step="0.5" value="1010"></div><div><label for="wind">Wind speed (km/h)</label><input id="wind" type="number" min="0" step="0.5" value="10"></div></div>
+    <div class="prediction"><span>Rain probability:</span> <strong id="whatProb">-</strong> <span id="whatClass" class="pill">-</span></div><p class="status" id="whatWarning"></p>
+  </div>
+</div>
+
+<h2 id="code">5. Python version</h2>
+<p>The file <code>live_logistic.py</code> is the complete runnable scikit-learn experiment, including data retrieval and evaluation. The shorter code excerpt below shows the core training step; its <code>X</code> and <code>y</code> arrays are prepared by the full script.</p>
+<pre>pip install numpy scikit-learn
+python live_logistic.py --city Mumbai
+python live_logistic.py --city London --test-share 0.25 --csv results.csv</pre>
+<pre>from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+
+# X contains weather conditions at hour t; y is rain at hour t + 1 (0 or 1)
+cut = int(len(y) * 0.8)  # chronological split; newest 20% is held out
+X_train, X_test = X[:cut], X[cut:]
+y_train, y_test = y[:cut], y[cut:]
+
+scaler = StandardScaler().fit(X_train)
+model = LogisticRegression(max_iter=1000).fit(scaler.transform(X_train), y_train)
+prob = model.predict_proba(scaler.transform(X_test))[:, 1]
+pred = (prob >= 0.50).astype(int)
+print("Accuracy:", accuracy_score(y_test, pred))
+print("Precision:", precision_score(y_test, pred, zero_division=0))
+print("Recall:", recall_score(y_test, pred, zero_division=0))
+print("F1:", f1_score(y_test, pred, zero_division=0))</pre>
+
+<h2 id="quiz">6. Quick quiz</h2><p class="mini">A 500-question bank covers sigmoid probabilities, thresholds, evaluation metrics, standardisation, time-based splitting, labels, leakage, and model limitations. Each attempt gives 10 questions and avoids questions already used in this browser until the bank is exhausted.</p><div class="box" id="quizbox"></div>
+</main>
+<footer>Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> historical archive and forecast APIs. Weather estimates are model products, not necessarily station observations. See Open-Meteo terms and attribution requirements before redistribution or commercial use.</footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let COL={};
+function readCols(){const g=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();COL={blue:g("--blue"),orange:g("--orange"),grey:g("--mute"),ink:g("--ink"),mute:g("--mute"),line:g("--line"),green:g("--green"),red:g("--red"),card:g("--card")};}
+readCols();
+const CITIES={"Mumbai, India":[19.08,72.88],"Delhi, India":[28.61,77.21],"Bengaluru, India":[12.97,77.59],"Chennai, India":[13.08,80.27],"Pune, India":[18.52,73.86],"London, UK":[51.51,-0.13],"New York, USA":[40.71,-74.01],"Tokyo, Japan":[35.68,139.69]};
+Object.keys(CITIES).forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;$('city').appendChild(o);});
+const FEATURES=["temperature_2m","relative_humidity_2m","cloud_cover","pressure_msl","wind_speed_10m"];
+const FEATURE_LABELS=["temperature (°C)","relative humidity (%)","cloud cover (%)","sea-level pressure (hPa)","wind speed (km/h)"];
+let model=null,testRows=[],allRows=[],trainStats=null,liveForecast=null,threshold=.5,activeCity="Mumbai, India";
+const sigmoid=z=>z>35?1:z< -35?0:1/(1+Math.exp(-z));
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const fmtPct=v=>(100*v).toFixed(1)+"%";
+function currentThreshold(){return +$('liveThreshold').value/100;}
+
+/* Concept-only one-predictor sigmoid curve. */
+function demoProb(x){return sigmoid(+$('intercept').value + (+$('coef').value)*x);}
+function drawCurve(){
+  const cv=$('curve'),c=cv.getContext('2d'),w=cv.width,h=cv.height,m={l:52,r:20,t:20,b:40};c.clearRect(0,0,w,h);
+  const X=x=>m.l+x/100*(w-m.l-m.r),Y=p=>h-m.b-p*(h-m.t-m.b);
+  c.strokeStyle=COL.line;c.lineWidth=1;c.font="12px system-ui";c.fillStyle=COL.mute;
+  for(let p=0;p<=1.001;p+=.25){c.beginPath();c.moveTo(m.l,Y(p));c.lineTo(w-m.r,Y(p));c.stroke();c.fillText(p.toFixed(2),7,Y(p)+4);}
+  c.strokeStyle=COL.grey;c.beginPath();c.moveTo(m.l,m.t);c.lineTo(m.l,h-m.b);c.lineTo(w-m.r,h-m.b);c.stroke();
+  c.fillStyle=COL.mute;c.fillText("Cloud cover (%)",w/2-44,h-8);c.save();c.translate(14,h/2+24);c.rotate(-Math.PI/2);c.fillText("Probability of rain",0,0);c.restore();
+  const th=+$('threshold').value/100;c.setLineDash([5,4]);c.strokeStyle=COL.orange;c.beginPath();c.moveTo(m.l,Y(th));c.lineTo(w-m.r,Y(th));c.stroke();c.setLineDash([]);
+  c.strokeStyle=COL.blue;c.lineWidth=3;c.beginPath();for(let x=0;x<=100;x++){const y=demoProb(x);if(x===0)c.moveTo(X(x),Y(y));else c.lineTo(X(x),Y(y));}c.stroke();c.lineWidth=1;
+  const x=+$('cloudDemo').value,p=demoProb(x);c.fillStyle=COL.orange;c.beginPath();c.arc(X(x),Y(p),6,0,Math.PI*2);c.fill();
+  $('b0val').textContent=(+$('intercept').value).toFixed(1);$('b1val').textContent=(+$('coef').value).toFixed(3);$('cloudVal').textContent=x+"%";$('thresholdVal').textContent=fmtPct(th);$('demoProb').textContent=fmtPct(p);$('demoClass').textContent=p>=th?"RAIN":"NO RAIN";$('demoZ').textContent=(+$('intercept').value + (+$('coef').value)*x).toFixed(2);
+}
+['intercept','coef','cloudDemo','threshold'].forEach(id=>$(id).addEventListener('input',drawCurve));drawCurve();
+
+function apiDates(){const end=new Date(Date.now()-7*86400000),start=new Date(end.getTime()-179*86400000);const iso=d=>d.toISOString().slice(0,10);return {start:iso(start),end:iso(end)};}
+async function fetchJson(url){const response=await fetch(url);if(!response.ok)throw new Error("API request failed (HTTP "+response.status+")");return await response.json();}
+function valAt(obj,key,i){const a=obj[key];return Array.isArray(a)?a[i]:null;}
+async function loadArchive(cityName){
+  const [lat,lon]=CITIES[cityName],d=apiDates();
+  const url=`https://archive-api.open-meteo.com/v1/archive?latitude=${lat}&longitude=${lon}&start_date=${d.start}&end_date=${d.end}&hourly=${FEATURES.join(",")},precipitation&timezone=UTC`;
+  const j=await fetchJson(url);if(!j.hourly||!j.hourly.time)throw new Error("Archive response had no hourly data.");
+  const h=j.hourly,rows=[];
+  for(let i=0;i<h.time.length-1;i++){
+    const x=FEATURES.map(k=>valAt(h,k,i));const precip=valAt(h,"precipitation",i+1);
+    if(x.every(v=>typeof v==="number"&&Number.isFinite(v))&&typeof precip==="number"&&Number.isFinite(precip))rows.push({time:h.time[i],x,y:precip>0.1?1:0,precipNext:precip});
+  }
+  if(rows.length<500)throw new Error("Only "+rows.length+" usable rows were returned; need at least 500.");
+  if(new Set(rows.map(r=>r.y)).size<2)throw new Error("The chosen archive period contains only one target class (rain or no rain). Try another city.");
+  return {rows,start:d.start,end:d.end};
+}
+async function loadForecast(cityName){
+  const [lat,lon]=CITIES[cityName];
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=${FEATURES.join(",")},precipitation&forecast_days=2&timezone=UTC`;
+  const j=await fetchJson(url);if(!j.hourly||!j.hourly.time)throw new Error("Forecast response had no hourly data.");
+  const h=j.hourly,now=Date.now();let chosen=0;
+  // Use the latest hourly snapshot at or before now; predict precipitation in the following hour.
+  for(let i=0;i<h.time.length;i++){
+    const stamp=new Date(h.time[i]+"Z").getTime();
+    if(stamp<=now)chosen=i;else break;
+  }
+  const targetIndex=Math.min(chosen+1,h.time.length-1);
+  if(targetIndex===chosen)throw new Error("No following target hour was available in the forecast response.");
+  const x=FEATURES.map(k=>valAt(h,k,chosen));
+  if(!x.every(v=>typeof v==="number"&&Number.isFinite(v)))throw new Error("Forecast predictors were missing.");
+  return {time:h.time[chosen],targetTime:h.time[targetIndex],x,precip:valAt(h,"precipitation",targetIndex)};
+}
+function standardizeFit(X){const p=X[0].length,mu=[],sd=[];for(let j=0;j<p;j++){const vals=X.map(r=>r[j]),m=mean(vals),s=Math.sqrt(mean(vals.map(v=>(v-m)**2)))||1;mu.push(m);sd.push(s);}return {mu,sd,transform:x=>x.map((v,j)=>(v-mu[j])/sd[j])};}
+function fitLogistic(X,y){
+  const scaler=standardizeFit(X),Z=X.map(scaler.transform),n=Z.length,p=Z[0].length,positive=mean(y);let b=new Array(p+1).fill(0);b[0]=Math.log(Math.max(1e-4,positive)/Math.max(1e-4,1-positive));
+  const epochs=850,lr=.24,lambda=.02;
+  for(let epoch=0;epoch<epochs;epoch++){
+    const g=new Array(p+1).fill(0);
+    for(let i=0;i<n;i++){let z=b[0];for(let j=0;j<p;j++)z+=b[j+1]*Z[i][j];const e=sigmoid(z)-y[i];g[0]+=e;for(let j=0;j<p;j++)g[j+1]+=e*Z[i][j];}
+    b[0]-=lr*g[0]/n;for(let j=0;j<p;j++)b[j+1]-=lr*(g[j+1]/n+lambda*b[j+1]);
+  }
+  const prob=x=>{const z=scaler.transform(x).reduce((s,v,j)=>s+b[j+1]*v,b[0]);return sigmoid(z);};
+  return {b,scaler,prob};
+}
+function calculateMetrics(rows,th){let tp=0,tn=0,fp=0,fn=0,loss=0;for(const r of rows){const pred=r.prob>=th?1:0;if(r.y===1&&pred===1)tp++;else if(r.y===0&&pred===0)tn++;else if(r.y===0&&pred===1)fp++;else fn++;const p=Math.min(1-1e-12,Math.max(1e-12,r.prob));loss-=r.y*Math.log(p)+(1-r.y)*Math.log(1-p);}const total=rows.length,precision=tp+fp?tp/(tp+fp):0,recall=tp+fn?tp/(tp+fn):0,f1=precision+recall?2*precision*recall/(precision+recall):0;return {tp,tn,fp,fn,accuracy:(tp+tn)/total,precision,recall,f1,logloss:loss/total,actualRain:(tp+fn)/total};}
+function drawProbabilityChart(){
+  const cv=$('probChart'),c=cv.getContext('2d'),w=cv.width,h=cv.height,m={l:48,r:16,t:18,b:34};c.clearRect(0,0,w,h);const X=i=>m.l+i/Math.max(1,Math.min(testRows.length,240)-1)*(w-m.l-m.r),Y=p=>h-m.b-p*(h-m.t-m.b);
+  c.font="12px system-ui";c.fillStyle=COL.mute;c.strokeStyle=COL.line;for(let p=0;p<=1.001;p+=.25){c.beginPath();c.moveTo(m.l,Y(p));c.lineTo(w-m.r,Y(p));c.stroke();c.fillText(p.toFixed(2),7,Y(p)+4);}c.strokeStyle=COL.grey;c.beginPath();c.moveTo(m.l,m.t);c.lineTo(m.l,h-m.b);c.lineTo(w-m.r,h-m.b);c.stroke();c.fillText("Test hours (chronological sample)",w/2-99,h-8);c.save();c.translate(13,h/2+20);c.rotate(-Math.PI/2);c.fillText("Predicted rain probability",0,0);c.restore();
+  const th=currentThreshold();c.setLineDash([5,4]);c.strokeStyle=COL.orange;c.beginPath();c.moveTo(m.l,Y(th));c.lineTo(w-m.r,Y(th));c.stroke();c.setLineDash([]);
+  const n=Math.min(testRows.length,240);for(let k=0;k<n;k++){const i=Math.round(k*(testRows.length-1)/Math.max(1,n-1)),r=testRows[i];c.fillStyle=r.y===1?COL.orange:COL.blue;c.globalAlpha=.78;c.beginPath();c.arc(X(k),Y(r.prob),3,0,Math.PI*2);c.fill();}c.globalAlpha=1;
+}
+function drawMatrix(met){
+  const cv=$('matrix'),c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);const left=105,top=70,cell=Math.min(130,(w-left-24)/2,(h-top-35)/2),x0=(w-(left+cell*2))/2+left/2;
+  c.font="14px system-ui";c.fillStyle=COL.ink;c.textAlign="center";c.fillText("Predicted class",x0+cell,25);c.fillStyle=COL.mute;c.fillText("No rain (0)",x0+cell/2,52);c.fillText("Rain (1)",x0+cell*1.5,52);
+  const vals=[[met.tn,met.fp],[met.fn,met.tp]],labs=[["True negative","False positive"],["False negative","True positive"]];
+  c.textAlign="right";c.fillStyle=COL.mute;c.fillText("Actual no rain",x0-10,top+cell/2);c.fillText("Actual rain",x0-10,top+cell*1.5);
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++){const x=x0+j*cell,y=top+i*cell,good=(i===j);c.fillStyle=good?"rgba(40,121,77,.18)":"rgba(185,65,54,.16)";c.strokeStyle=COL.line;c.fillRect(x,y,cell-6,cell-6);c.strokeRect(x,y,cell-6,cell-6);c.textAlign="center";c.fillStyle=COL.ink;c.font="bold 25px system-ui";c.fillText(String(vals[i][j]),x+(cell-6)/2,y+cell/2-3);c.font="11px system-ui";c.fillStyle=COL.mute;c.fillText(labs[i][j],x+(cell-6)/2,y+cell/2+18);}
+}
+function paintMetrics(){if(!testRows.length)return;const m=calculateMetrics(testRows,currentThreshold());$('accuracy').textContent=fmtPct(m.accuracy);$('precision').textContent=fmtPct(m.precision);$('recall').textContent=fmtPct(m.recall);$('f1').textContent=fmtPct(m.f1);$('logloss').textContent=m.logloss.toFixed(3);const maj=testRows.filter(r=>r.y===trainStats.majorityClass).length/testRows.length;$('base').textContent=fmtPct(maj);drawProbabilityChart();drawMatrix(m);const outcome=m.f1>0?`At this threshold, the model finds ${m.tp} rain hours and misses ${m.fn}; it raises ${m.fp} false rain alarms.`:"At this threshold, no positive rain predictions were made. Try lowering the threshold to explore the precision/recall trade-off.";const comparison=m.accuracy<maj?" Accuracy is below the majority-class baseline at this threshold; the model trades some correct no-rain predictions for identifying rain events.":" Accuracy is at or above the majority-class baseline at this threshold.";$('report').textContent=`Test set: ${testRows.length} later hours; observed rain rate ${fmtPct(m.actualRain)}. Training-majority baseline accuracy: ${fmtPct(maj)}. ${comparison} ${outcome} These metrics describe this city and test period, not guaranteed future performance.`;}
+function updateWhatIf(){if(!model)return;const x=[$('temp').valueAsNumber,$('humidity').valueAsNumber,$('cloud').valueAsNumber,$('pressure').valueAsNumber,$('wind').valueAsNumber];if(!x.every(Number.isFinite)){$('whatProb').textContent="Enter all values";return;}const p=model.prob(x),th=currentThreshold();$('whatProb').textContent=fmtPct(p);$('whatClass').textContent=p>=th?"RAIN":"NO RAIN";const out=x.some((v,j)=>v<trainStats.min[j]||v>trainStats.max[j]);$('whatWarning').textContent=out?"At least one value is outside the training range; this is extrapolation and may be unreliable.":"All values are within the observed training ranges. This is still a model estimate, not a guarantee.";}
+function updateCurrent(){if(!model||!liveForecast)return;const p=model.prob(liveForecast.x),th=currentThreshold();$('currentProb').textContent=fmtPct(p);$('currentClass').textContent=p>=th?"RAIN":"NO RAIN";$('currentDetails').textContent=`${activeCity} · Predictor snapshot ${liveForecast.time.replace("T"," ")} UTC · target hour ${liveForecast.targetTime.replace("T"," ")} UTC · T ${liveForecast.x[0].toFixed(1)}°C · RH ${liveForecast.x[1].toFixed(0)}% · clouds ${liveForecast.x[2].toFixed(0)}% · forecast precipitation for target hour: ${liveForecast.precip==null?"not reported":liveForecast.precip.toFixed(1)+" mm"}.`;}
+async function run(){
+  $('status').className="status";$('status').textContent="Fetching the historical archive and current forecast, then fitting the model...";$('go').disabled=true;$('csv').disabled=true;
+  try{
+    activeCity=$('city').value;const archive=await loadArchive(activeCity),d=archive.rows;const cut=Math.floor(d.length*(1-(+$('hold').value/100)));const train=d.slice(0,cut),test=d.slice(cut);const ytrain=train.map(r=>r.y);
+    if(new Set(ytrain).size<2)throw new Error("Training period has only one target class. Choose another city.");
+    model=fitLogistic(train.map(r=>r.x),ytrain);testRows=test.map(r=>({...r,prob:model.prob(r.x)}));allRows=d.map((r,i)=>({...r,partition:i<cut?"train":"test",prob:model.prob(r.x)}));trainStats={min:FEATURES.map((_,j)=>Math.min(...train.map(r=>r.x[j]))),max:FEATURES.map((_,j)=>Math.max(...train.map(r=>r.x[j]))),majorityClass:mean(ytrain)>=0.5?1:0};
+    try{liveForecast=await loadForecast(activeCity);}catch(e){liveForecast=null;}
+    $('results').hidden=false;$('csv').disabled=false;$('status').textContent=`Loaded ${d.length} labelled hourly examples for ${activeCity}, ${archive.start} to ${archive.end}. Train: ${train.length}; held-out test: ${test.length}. Model fitted in this browser at ${new Date().toLocaleTimeString()}.`;
+    $('eqn').textContent="Logistic model: probability = sigmoid(intercept + weighted, standardised temperature, humidity, cloud cover, pressure, and wind). The fitted weights are learned from the training period.";
+    $('liveThreshold').value=50;paintMetrics();
+    if(liveForecast){$('currentProb').textContent=fmtPct(model.prob(liveForecast.x));$('currentClass').textContent=model.prob(liveForecast.x)>=currentThreshold()?"RAIN":"NO RAIN";for(let j=0;j<FEATURES.length;j++){const ids=["temp","humidity","cloud","pressure","wind"];$(ids[j]).value=liveForecast.x[j].toFixed(j===0||j===3||j===4?1:0);}updateCurrent();updateWhatIf();}
+    else {$('currentProb').textContent="Unavailable";$('currentClass').textContent="Forecast API error";$('currentDetails').textContent="Historical training/evaluation completed, but the separate forecast request failed. Press Fetch data & train to retry.";updateWhatIf();}
+  }catch(err){$('status').textContent=`Could not run the lab: ${err.message}. Check internet access and try again. Live API results are not replaced with fabricated data.`;$('results').hidden=true;model=null;testRows=[];allRows=[];liveForecast=null;}
+  finally{$('go').disabled=false;}
+}
+function exportCsv(){if(!allRows.length)return;const esc=v=>{const s=String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};const header=["timestamp_utc","temperature_c","relative_humidity_pct","cloud_cover_pct","pressure_msl_hpa","wind_speed_kmh","rain_next_hour","partition","rain_probability","predicted_class_at_selected_threshold"];const lines=[header,...allRows.map(r=>[r.time,...r.x,r.y,r.partition,r.prob.toFixed(6),r.prob>=currentThreshold()?1:0])].map(row=>row.map(esc).join(",")).join("\n");const blob=new Blob([lines],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`logistic_weather_${activeCity.split(",")[0].toLowerCase()}_${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);}
+$('go').addEventListener('click',run);$('city').addEventListener('change',run);$('hold').addEventListener('change',run);$('csv').addEventListener('click',exportCsv);$('liveThreshold').addEventListener('input',()=>{threshold=currentThreshold();$('liveThresholdVal').textContent=threshold.toFixed(2);paintMetrics();updateCurrent();updateWhatIf();});$('liveThresholdVal').textContent=currentThreshold().toFixed(2);['temp','humidity','cloud','pressure','wind'].forEach(id=>$(id).addEventListener('input',updateWhatIf));
+
+/* Dark mode */
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem("theme",t);}catch(e){}$('theme').textContent=t==="dark"?"Light mode":"Dark mode";readCols();drawCurve();if(testRows.length){drawProbabilityChart();drawMatrix(calculateMetrics(testRows,currentThreshold()));}}
+$('theme').onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");$('theme').textContent=document.documentElement.dataset.theme==="dark"?"Light mode":"Dark mode";
+
+/* 500-question generated knowledge bank. Each attempt draws 10 unseen questions. */
+const Q = buildQuestionBank();
+function buildQuestionBank(){
+  const bank=[];
+  const add=(id,q,correct,wrong,f)=>{
+    const opts=[String(correct),...wrong.map(String)].filter((v,i,a)=>a.indexOf(v)===i);
+    while(opts.length<4) opts.push(`None of these (${opts.length+1})`);
+    bank.push({id,q,o:opts.slice(0,4),a:0,f});
+  };
+  const pct=v=>`${(v*100).toFixed(1)}%`;
+  const sigmoid=z=>1/(1+Math.exp(-z));
+  const near=(v,step=.1)=>[v+step,v-step,1-v].map(x=>Math.max(0,Math.min(1,x)));
+  // 1–50: sigmoid probabilities at different linear scores.
+  for(let i=0;i<50;i++){
+    const z=Number((-5+i*.2).toFixed(1)), p=sigmoid(z), wrong=near(p,.12).map(pct);
+    add(`sig-${i}`,`For linear score z = ${z.toFixed(1)}, approximately what probability does the sigmoid produce?`,pct(p),wrong,`The sigmoid is 1/(1 + e^(−z)); for z=${z.toFixed(1)}, the probability is about ${pct(p)}.`);
+  }
+  // 51–100: decision thresholds, covering varied probabilities and cutoffs.
+  for(let i=0;i<50;i++){
+    const p=Number((.1+(i%10)*.09).toFixed(2)), t=[.2,.3,.4,.5,.6][Math.floor(i/10)], yes=p>=t;
+    add(`thr-${i}`,`A model estimates rain probability ${pct(p)} and the decision threshold is ${pct(t)}. What class is predicted?`,yes?'Rain':'No rain',[yes?'No rain':'Rain','Cannot decide without temperature'],`Predict rain when probability is greater than or equal to the threshold. ${pct(p)} ${yes?'meets':'does not meet'} ${pct(t)}.`);
+  }
+  // 101–150: precision arithmetic.
+  for(let i=0;i<50;i++){
+    const tp=2+(i%9), fp=1+Math.floor(i/9), val=tp/(tp+fp);
+    add(`prec-${i}`,`A test set has ${tp} true positives and ${fp} false positives. What is precision?`,pct(val),[pct(tp/(tp+fp+2)),pct(fp/(tp+fp)),pct(tp/(tp+1))],`Precision = TP/(TP+FP) = ${tp}/(${tp}+${fp}) = ${pct(val)}.`);
+  }
+  // 151–200: recall arithmetic.
+  for(let i=0;i<50;i++){
+    const tp=2+(i%10), fn=1+Math.floor(i/10), val=tp/(tp+fn);
+    add(`rec-${i}`,`There are ${tp} true positives and ${fn} false negatives. What is recall?`,pct(val),[pct(fn/(tp+fn)),pct(tp/(tp+fn+2)),pct(tp/(tp+1))],`Recall = TP/(TP+FN) = ${tp}/(${tp}+${fn}) = ${pct(val)}.`);
+  }
+  // 201–250: F1 score arithmetic.
+  for(let i=0;i<50;i++){
+    const tp=2+(i%10), fp=1+Math.floor(i/10), fn=1+((i*3)%7), precision=tp/(tp+fp), recall=tp/(tp+fn), f1=2*precision*recall/(precision+recall);
+    add(`f1-${i}`,`A classifier has TP=${tp}, FP=${fp}, and FN=${fn}. What is its F1 score?`,pct(f1),[pct(precision),pct(recall),pct((precision+recall)/2)],`F1 is the harmonic mean of precision and recall: 2TP/(2TP+FP+FN) = ${pct(f1)}.`);
+  }
+  // 251–300: accuracy arithmetic.
+  for(let i=0;i<50;i++){
+    const tp=10+(i%10), tn=20+Math.floor(i/10)*2, fp=2+(i%4), fn=3+(i%5), val=(tp+tn)/(tp+tn+fp+fn);
+    add(`acc-${i}`,`A confusion matrix contains TP=${tp}, TN=${tn}, FP=${fp}, FN=${fn}. What is accuracy?`,pct(val),[pct(tp/(tp+fn)),pct(tp/(tp+fp)),pct((tp+tn)/(tp+tn+fp))],`Accuracy = (TP+TN)/(TP+TN+FP+FN) = (${tp}+${tn})/(${tp}+${tn}+${fp}+${fn}) = ${pct(val)}.`);
+  }
+  // 301–350: class prevalence and majority baseline.
+  for(let i=0;i<50;i++){
+    const rain=1+i*2, dry=100-rain, base=Math.max(rain,dry);
+    add(`base-${i}`,`In a dataset, ${rain}% of hours have rain and ${dry}% do not. What accuracy does an always-majority-class classifier achieve?`,`${base}%`,[`${rain}%`,`${100-rain/2}%`,'50%'],`Always predicting the majority class is correct for the majority share, which is ${base}%.`);
+  }
+  // 351–400: standardisation and coefficient interpretation.
+  const feats=['temperature','relative humidity','cloud cover','sea-level pressure','wind speed'];
+  for(let i=0;i<50;i++){
+    const feat=feats[i%feats.length], meanVal=[20,60,45,1013,12][i%5], sd=[5,15,25,8,6][i%5], raw=meanVal+sd*((Math.floor(i/5)%5)-2), z=(raw-meanVal)/sd;
+    if(i%2===0){
+      add(`std-${i}`,`A ${feat} value is ${raw.toFixed(1)}, with training mean ${meanVal} and standard deviation ${sd}. What is its standardised value?`,z.toFixed(1),[(raw/meanVal).toFixed(1),(meanVal-raw).toFixed(1),(raw-meanVal).toFixed(1)],`Standardisation uses (value − training mean)/training standard deviation = (${raw.toFixed(1)} − ${meanVal})/${sd} = ${z.toFixed(1)}.`);
+    } else {
+      const beta=[-.8,-.4,.3,.7,1.1][Math.floor(i/5)%5];
+      add(`coef-${i}`,`In a logistic model, the coefficient for standardised ${feat} is ${beta}. Holding other features fixed, what does its sign imply?`,beta>0?'Higher values increase estimated log-odds of rain':'Higher values decrease estimated log-odds of rain',['It guarantees rain','It changes the target labels','It proves a causal effect'],`A coefficient describes association with log-odds, holding other included features fixed; it does not guarantee an outcome or prove causation.`);
+    }
+  }
+  // 401–450: time-series design, labels, and leakage.
+  const citiesForQuiz=['Mumbai','Delhi','Pune','London','Tokyo'];
+  const periodsForQuiz=['morning','afternoon','evening','overnight','weekend'];
+  const splitPrompts=[
+    (city,period)=>`In ${city}, a model is trained on hourly weather records from the ${period}. Which split best estimates performance on future hours?`,
+    (city,period)=>`For ${city}'s ${period} rain task, predictors at hour t are used to predict rain at t+1. How should test data be selected?`,
+    (city,period)=>`When evaluating a next-hour rain classifier using ${city} data from the ${period}, which partition avoids training on future observations?`,
+    (city,period)=>`A ${city} weather dataset for the ${period} is time-ordered. Which setup provides a realistic holdout test for future predictions?`,
+    (city,period)=>`For a ${city} ${period} dataset, which train/test arrangement is least likely to leak later weather information into training?`
+  ];
+  for(let i=0;i<50;i++){
+    const hour=String(6+(i%12)).padStart(2,'0')+':00', caseNo=Math.floor(i/2);
+    if(i%2===0){
+      const city=citiesForQuiz[caseNo%5], period=periodsForQuiz[Math.floor(caseNo/5)], prompt=splitPrompts[caseNo%splitPrompts.length](city,period);
+      add(`time-${i}`,prompt,'Train on earlier rows and test on later rows',['Randomly shuffle all rows before splitting','Train on future rows and test on past rows','Use the test labels during fitting'],'A chronological holdout trains on the past and evaluates on later observations, better matching deployment.');
+    }else{
+      const precip=(.05+(Math.floor(i/5)%5)*.1).toFixed(2);
+      add(`label-${i}`,`In sample ${i+1} at ${hour}, under this project's label rule (rain if next-hour precipitation is greater than 0.1 mm), how should ${precip} mm be labelled?`,Number(precip)>.1?'Rain (1)':'No rain (0)',['Always rain (1)','Always no rain (0)','Missing label'],'The label is 1 only when next-hour precipitation is strictly greater than 0.1 mm; otherwise it is 0.');
+    }
+  }
+  // 451–500: concepts, limitations, and model diagnostics.
+  const concepts=[
+    ['Why is logistic regression appropriate here?','It models a binary outcome through class probabilities','It is the only model that can use weather data','It always achieves the highest accuracy','It predicts an unrestricted continuous target','The target is rain/no rain, a binary class, and logistic regression estimates class probability.'],
+    ['What does cross-entropy (logistic) loss measure?','How well predicted probabilities match the observed classes','The physical distance between two cities','Only the number of training rows','The slope of a linear regression line','Cross-entropy penalises probability estimates that assign low probability to the observed class.'],
+    ['What does a false positive mean in this project?','Rain is predicted but the observed label is no rain','No rain is predicted and no rain occurs','Rain is predicted and rain occurs','The API did not return wind speed','A false positive is an unnecessary rain alert: predicted 1, observed 0.'],
+    ['What does a false negative mean in this project?','The model predicts no rain but the observed label is rain','The model predicts rain and rain occurs','The model predicts no rain and it stays dry','The model has a positive coefficient','A false negative is a missed rain event: predicted 0, observed 1.'],
+    ['Why compare against a majority-class baseline?','To check whether the model improves on a simple class-frequency guess','To guarantee a high F1 score','To choose the city automatically','To remove all correlated observations','A baseline reveals whether apparent performance beats a simple strategy based on the training class distribution.'],
+    ['What does ROC-AUC summarise?','How well scores rank positive cases above negative cases across thresholds','The percentage of API requests that succeed','The average temperature','The exact threshold used in every deployment','ROC-AUC measures ranking discrimination across thresholds, not accuracy at one threshold.'],
+    ['Why might accuracy be high while rain recall is poor?','Most hours may be no-rain hours','Precision and recall are always identical','The sigmoid cannot return probabilities','The test set must be empty','When the negative class dominates, predicting no rain often can achieve high accuracy while missing rain.'],
+    ['What is a limitation of using gridded weather-model data?','It may differ from direct measurements at a local weather station','It contains no timestamps','It can never be used for classification','It guarantees the future weather','API weather values may be model-derived grid estimates rather than measurements at the exact location requested by the user.'],
+    ['What happens when the decision threshold increases?','Fewer cases are usually classified as rain','Every case becomes rain','Model coefficients are automatically refitted','The training dataset gains new labels','A higher threshold generally makes positive predictions less frequent, often increasing precision and reducing recall.'],
+    ['Does a predictive coefficient prove that a feature causes rain?','No; observational prediction alone does not establish causation','Yes, if the coefficient is positive','Yes, if the model uses five features','Only if accuracy exceeds 70%','Coefficients in an observational predictive model describe conditional associations, not causal effects.']
+  ];
+  for(let i=0;i<50;i++){
+    const c=concepts[i%concepts.length], context=['Mumbai','Delhi','Pune','London','Tokyo'][Math.floor(i/10)], period=['morning','afternoon','evening','overnight','weekend'][Math.floor(i/10)];
+    add(`concept-${i}`,`${c[0]} (${context}, ${period} example)`,c[1],[c[2],c[3],c[4]],c[5]);
+  }
+  return bank;
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+let quizOrder=[],qi=0,score=0;
+const QUIZ_SIZE=10, SEEN_KEY='logisticQuizSeenIds_v2';
+function getSeen(){try{return JSON.parse(localStorage.getItem(SEEN_KEY)||'[]').filter(id=>Q.some(q=>q.id===id));}catch(e){return [];}}
+function setSeen(ids){try{localStorage.setItem(SEEN_KEY,JSON.stringify(ids));}catch(e){}}
+function resetQuiz(){
+  let seen=getSeen(), unseen=Q.filter(q=>!seen.includes(q.id));
+  if(unseen.length===0){seen=[];unseen=Q.slice();}
+  quizOrder=shuffle(unseen).slice(0,QUIZ_SIZE).map(q=>({...q,o:shuffle(q.o.map((label,i)=>({label,correct:i===q.a})))}));
+  setSeen([...seen,...quizOrder.map(q=>q.id)]);qi=0;score=0;showQ();
+}
+function showQ(){const b=$('quizbox');if(qi>=quizOrder.length){const seenCount=getSeen().length;b.innerHTML=`<b>Done. Score: ${score} / ${quizOrder.length}</b><p class="mini">Question bank: ${Q.length} unique questions. ${seenCount} of ${Q.length} have been used in this browser. New attempts draw unseen questions until the bank is exhausted.</p><div class="row"><button id="rs" type="button">Get 10 new questions</button><button id="resetBank" class="alt" type="button">Reset question history</button></div>`;$('rs').onclick=resetQuiz;$('resetBank').onclick=()=>{try{localStorage.removeItem(SEEN_KEY);}catch(e){}resetQuiz();};return;}const q=quizOrder[qi];b.innerHTML=`<p><b>Question ${qi+1} of ${quizOrder.length}.</b> ${q.q}</p>`;q.o.forEach(choice=>{const o=document.createElement("button");o.type="button";o.className="opt";o.textContent=choice.label;o.onclick=()=>{[...b.querySelectorAll(".opt")].forEach(x=>{x.disabled=true;const ch=q.o.find(c=>c.label===x.textContent);if(ch&&ch.correct)x.classList.add("ok");});if(choice.correct)score++;else o.classList.add("bad");const explanation=document.createElement("p");explanation.textContent=q.f;b.appendChild(explanation);const nx=document.createElement("button");nx.type="button";nx.textContent=qi===quizOrder.length-1?"See score":"Next question";nx.onclick=()=>{qi++;showQ();};b.appendChild(nx);};b.appendChild(o);});}
+resetQuiz();
+</script>
+</body>
+</html>
