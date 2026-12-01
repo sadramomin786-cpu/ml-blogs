@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="An interactive learning blog explaining K-means clustering with live weather data and a clustering challenge game.">
+<title>K-Means Lab | Interactive ML Blog</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--muted:#647087;--accent:#4f46e5;--accent2:#0f766e;--line:#e3e8f2;--shadow:0 12px 32px rgba(27,39,74,.08)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none}.wrap{max-width:1120px;margin:auto;padding:0 22px}
+header{background:#111936;color:#fff;padding:18px 0;position:sticky;top:0;z-index:10;box-shadow:0 5px 20px #11193622}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:850;letter-spacing:.2px;font-size:1.15rem}.brand span{color:#a5b4fc}.navlinks{display:flex;gap:18px;flex-wrap:wrap}.navlinks a{color:#e4e7ff;font-size:.9rem}
+.hero{background:radial-gradient(circle at 80% 15%,#4338ca 0,transparent 34%),linear-gradient(135deg,#111936,#202b58);color:white;padding:64px 0 58px}.hero-grid{display:grid;grid-template-columns:1.3fr .7fr;gap:36px;align-items:center}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:.76rem;color:#c7d2fe;font-weight:800}.hero h1{font-size:clamp(2.3rem,5vw,4.4rem);line-height:1.04;margin:14px 0 18px;letter-spacing:-1.8px}.hero p{color:#e0e7ff;max-width:660px;font-size:1.1rem}.hero-art{border:1px solid #ffffff30;border-radius:24px;padding:22px;background:#ffffff0d}.hero-art svg{width:100%;height:auto;display:block}.pill{display:inline-block;border-radius:999px;background:#e0e7ff;color:#3730a3;padding:5px 11px;font-size:.78rem;font-weight:800}.hero .pill{background:#ffffff1c;color:#fff;border:1px solid #ffffff30}
+main{padding:34px 0 70px}.section{margin:0 0 30px}.section-head{margin-bottom:16px}.section-head h2{font-size:1.75rem;letter-spacing:-.6px;margin:0 0 5px}.section-head p{margin:0;color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow);min-width:0}.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-7{grid-column:span 7}.span-6{grid-column:span 6}.span-5{grid-column:span 5}.span-4{grid-column:span 4}.card h3{margin:0 0 10px;font-size:1.12rem}.muted{color:var(--muted)}.small{font-size:.88rem}.callout{border-left:4px solid var(--accent);padding:12px 15px;background:#eef2ff;border-radius:0 10px 10px 0;margin:14px 0}.formula{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#f0f2ff;border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.field{display:flex;flex-direction:column;gap:5px;font-size:.88rem;font-weight:700}.field select,.field input{font:inherit;border:1px solid #cbd5e1;border-radius:10px;padding:9px 11px;background:#fff;color:var(--ink);min-width:100px}
+button{border:0;border-radius:10px;padding:10px 15px;font:inherit;font-weight:750;cursor:pointer;background:var(--accent);color:#fff;transition:transform .12s,opacity .12s}button:hover{transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.secondary{background:#e8eaff;color:#3730a3}.darkbtn{background:#172033}.status{padding:10px 12px;background:#f1f5f9;border-radius:10px;color:#475569;font-size:.88rem;margin-top:12px}.status.error{background:#fff1f2;color:#9f1239}.status.success{background:#ecfdf5;color:#065f46}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.stat{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px}.stat strong{display:block;font-size:1.4rem;line-height:1.3}.stat span{font-size:.78rem;color:var(--muted)}
+.chart-wrap{width:100%;overflow:hidden}canvas{display:block;width:100%;height:350px;border-radius:12px;background:linear-gradient(#fff,#fafbff);border:1px solid var(--line)}.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.legend-item{display:flex;align-items:center;gap:6px;font-size:.82rem;color:#475569}.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}th{font-size:.78rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}.table-scroll{overflow-x:auto}
+.step{display:flex;gap:12px;margin:14px 0}.num{flex:0 0 32px;height:32px;border-radius:10px;background:#e0e7ff;color:#3730a3;display:grid;place-items:center;font-weight:850}.step p{margin:2px 0 0}.game-target{background:#f8fafc;border:1px dashed #b7c1d8;border-radius:14px;padding:16px;margin:12px 0}.answer-buttons{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.answer-buttons button{min-width:90px}.scoreline{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.badge{font-size:.8rem;font-weight:800;border-radius:999px;padding:5px 9px;background:#e0f2fe;color:#075985}
+footer{background:#111936;color:#dbe4ff;padding:28px 0;font-size:.9rem}.footerrow{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:800px){.hero-grid{grid-template-columns:1fr}.hero-art{max-width:460px}.span-8,.span-7,.span-6,.span-5,.span-4{grid-column:span 12}.nav{align-items:flex-start;flex-direction:column}.navlinks{gap:12px}.stats{grid-template-columns:1fr 1fr 1fr}.card{padding:18px}}
+@media(max-width:480px){.wrap{padding:0 14px}.hero{padding:42px 0}.stats{grid-template-columns:1fr}.controls>*{width:100%}.field select,.field input{width:100%}canvas{height:290px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><div class="brand">K-MEANS <span>LAB</span></div><nav class="navlinks" aria-label="Main navigation"><a href="#learn">Learn</a><a href="#lab">Live lab</a><a href="#game">Game</a><a href="#limits">Limitations</a></nav></div></header>
+<section class="hero"><div class="wrap hero-grid"><div><div class="eyebrow">Machine learning • Unsupervised learning</div><h1>Find the patterns.<br>Let the data group itself.</h1><p>Learn K-means clustering by experimenting with a real algorithm. Explore current weather observations, move the number of clusters, and test your intuition in a quick challenge.</p><span class="pill">Interactive learning blog · No account needed</span></div>
+<div class="hero-art"><svg viewBox="0 0 360 230" role="img" aria-label="Illustration of points grouped into three clusters"><g stroke="#ffffff20" stroke-width="1"><path d="M20 30H340M20 80H340M20 130H340M20 180H340"/><path d="M60 15V210M130 15V210M200 15V210M270 15V210"/></g><g fill="#a5b4fc"><circle cx="65" cy="64" r="7"/><circle cx="92" cy="49" r="6"/><circle cx="108" cy="83" r="7"/><circle cx="70" cy="101" r="5"/><circle cx="130" cy="60" r="5"/></g><g fill="#5eead4"><circle cx="208" cy="146" r="7"/><circle cx="235" cy="166" r="6"/><circle cx="254" cy="132" r="7"/><circle cx="223" cy="119" r="5"/><circle cx="274" cy="164" r="5"/></g><g fill="#fbbf24"><circle cx="275" cy="52" r="7"/><circle cx="300" cy="72" r="6"/><circle cx="317" cy="43" r="7"/><circle cx="285" cy="95" r="5"/><circle cx="325" cy="89" r="5"/></g><g fill="none" stroke-width="2" stroke-dasharray="5 5"><ellipse cx="90" cy="71" rx="58" ry="48" stroke="#a5b4fc"/><ellipse cx="242" cy="146" rx="54" ry="42" stroke="#5eead4"/><ellipse cx="301" cy="68" rx="48" ry="44" stroke="#fbbf24"/></g></svg><div class="small" style="color:#dbe4ff">Points with similar features become clusters.</div></div></div></section>
+<main class="wrap">
+<section id="learn" class="section"><div class="section-head"><h2>01 / The idea</h2><p>K-means is an unsupervised algorithm: it groups observations without pre-labelled answers.</p></div>
+<div class="grid"><article class="card span-7"><h3>How K-means works</h3>
+<div class="step"><div class="num">1</div><p><b>Choose K.</b> Decide how many groups you want the algorithm to find.</p></div>
+<div class="step"><div class="num">2</div><p><b>Initialize centroids.</b> Pick starting points that represent each cluster.</p></div>
+<div class="step"><div class="num">3</div><p><b>Assign points.</b> Put each observation in the cluster with the nearest centroid.</p></div>
+<div class="step"><div class="num">4</div><p><b>Update centroids.</b> Move each centroid to the mean of its assigned observations.</p></div>
+<div class="step"><div class="num">5</div><p><b>Repeat.</b> Continue assignment and update until the groups stop changing or the iteration limit is reached.</p></div></article>
+<article class="card span-5"><h3>The objective</h3><p>K-means tries to minimize the within-cluster sum of squared distances (WCSS).</p><div class="formula">WCSS = Σ clusters Σ points ‖x − μ<sub>k</sub>‖²</div><p class="muted small">Here, x is a data point and μ<sub>k</sub> is the centroid of its assigned cluster. Lower WCSS means points are closer to their cluster centres, but WCSS usually falls as K increases.</p><div class="callout"><b>Important:</b> K-means is sensitive to feature scales and starting centroids. This demo standardizes the two plotted features before clustering.</div></article></div></section>
+
+<section id="lab" class="section"><div class="section-head"><h2>02 / Live K-means lab</h2><p>Load current weather observations for cities, then watch the algorithm group them using temperature and relative humidity.</p></div>
+<div class="grid"><article class="card span-12"><div class="controls"><label class="field">Number of clusters (K)<select id="kSelect"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><label class="field">Iterations<select id="iterSelect"><option>1</option><option>3</option><option selected>10</option><option>20</option></select></label><button id="runBtn">Run K-means</button><button id="refreshBtn" class="secondary">Refresh live data</button><button id="resetBtn" class="darkbtn">Reset view</button></div>
+<div id="dataStatus" class="status" role="status" aria-live="polite">Loading current weather data…</div>
+<div class="stats"><div class="stat"><strong id="cityCount">—</strong><span>Observations</span></div><div class="stat"><strong id="wcss">—</strong><span>WCSS (standardized)</span></div><div class="stat"><strong id="iterUsed">—</strong><span>Iterations used</span></div></div></article>
+<article class="card span-8"><h3>Cluster map</h3><p class="muted small">X-axis: temperature (°C) · Y-axis: relative humidity (%) · Colors show assigned clusters. Centroids are shown as diamonds.</p><div class="chart-wrap"><canvas id="plot" width="850" height="440" aria-label="Scatter plot of cities clustered by temperature and humidity"></canvas></div><div id="legend" class="legend"></div></article>
+<article class="card span-4"><h3>What the model found</h3><div id="clusterSummary" class="muted">Waiting for data…</div><div class="callout small">The model uses standardized temperature and humidity for distance calculations, so a difference of one standard deviation has comparable influence in either feature.</div></article>
+<article class="card span-12"><h3>Current input data</h3><p class="muted small">Weather observations come from the Open-Meteo public API. Values can change as weather updates. If the API is unreachable, the demo uses clearly labelled sample data instead.</p><div class="table-scroll"><table><thead><tr><th>City</th><th>Temperature</th><th>Humidity</th><th>Cluster</th><th>Weather code</th></tr></thead><tbody id="dataTable"><tr><td colspan="5">Loading…</td></tr></tbody></table></div><p id="updatedAt" class="muted small"></p></article></div></section>
+
+<section id="game" class="section"><div class="section-head"><h2>03 / Cluster detective</h2><p>Predict which cluster the next city belongs to. Your score rewards understanding the model, not memorizing city names.</p></div>
+<div class="grid"><article class="card span-7"><div class="scoreline"><h3>Can you predict the cluster?</h3><span class="badge" id="scoreBadge">Score: 0 / 0</span></div><p class="muted small">A hidden city is selected from the current dataset. Use its temperature and humidity to choose the nearest cluster based on the trained centroids.</p><div class="game-target"><div class="eyebrow" style="color:#4f46e5">Mystery observation</div><h2 id="mysteryName" style="margin:4px 0">Press “Start challenge”</h2><p id="mysteryFeatures" style="margin:0">Load data and run K-means first.</p></div><div class="answer-buttons" id="answerButtons"><button disabled>Cluster 1</button><button disabled>Cluster 2</button><button disabled>Cluster 3</button></div><div id="gameFeedback" class="status">Start a challenge when the model is ready.</div><button id="newChallengeBtn">Start challenge</button></article>
+<article class="card span-5"><h3>How to win</h3><ul><li>Check where each centroid sits on the scatter plot.</li><li>Estimate which centroid is closest to the mystery point in standardized feature space.</li><li>Pick a cluster. The app reveals the model's answer and gives a short explanation.</li></ul><div class="callout"><b>Learning goal:</b> understand that cluster IDs are arbitrary labels. “Cluster 1” is not inherently better or more meaningful than “Cluster 2”.</div></article></div></section>
+
+<section id="limits" class="section"><div class="section-head"><h2>04 / Strengths and limitations</h2><p>Use K-means as a useful baseline, not as proof that natural groups definitely exist.</p></div><div class="grid"><article class="card span-4"><h3>Useful when</h3><ul><li>You have numeric features.</li><li>Clusters are reasonably compact.</li><li>You can choose a defensible K.</li><li>You want a fast, interpretable baseline.</li></ul></article><article class="card span-4"><h3>Be careful when</h3><ul><li>Features have different scales.</li><li>Groups are non-spherical or overlap heavily.</li><li>Outliers distort the means.</li><li>Results vary with initialization.</li></ul></article><article class="card span-4"><h3>How to evaluate</h3><ul><li>Compare WCSS across K values (elbow method).</li><li>Consider silhouette score.</li><li>Inspect cluster sizes and domain meaning.</li><li>Repeat with multiple initializations.</li></ul></article></div></section>
+<section class="section"><div class="card"><h3>Conclusion</h3><p>K-means partitions numerical observations into K groups by repeatedly assigning points to their nearest centroid and updating centroid positions. This page demonstrates the process with live weather data, a scatter plot, and a prediction game. The clusters are exploratory patterns in temperature and humidity—not weather forecasts or causal explanations.</p><p class="muted small">Data source: Open-Meteo Forecast API (current weather fields). No API key is required for this educational demo. Internet access is required for live data.</p></div></section>
+</main>
+<footer><div class="wrap footerrow"><div><b>K-Means Lab</b><br>Interactive machine-learning learning project</div><div>Built with HTML, CSS and JavaScript · No build step required</div></div></footer>
+<script>
+(() => {
+"use strict";
+const cities = [
+ {name:"Mumbai",lat:19.076,lon:72.878},{name:"Delhi",lat:28.614,lon:77.209},
+ {name:"Bengaluru",lat:12.972,lon:77.595},{name:"Chennai",lat:13.083,lon:80.270},
+ {name:"Kolkata",lat:22.573,lon:88.364},{name:"Hyderabad",lat:17.385,lon:78.487},
+ {name:"Pune",lat:18.520,lon:73.856},{name:"Jaipur",lat:26.913,lon:75.787},
+ {name:"London",lat:51.507,lon:-0.128},{name:"Tokyo",lat:35.676,lon:139.650},
+ {name:"Cairo",lat:30.044,lon:31.236},{name:"Sydney",lat:-33.869,lon:151.209},
+ {name:"New York",lat:40.713,lon:-74.006},{name:"Singapore",lat:1.352,lon:103.820}
+];
+const colors=["#4f46e5","#0f766e","#ea580c","#c026d3","#0284c7"];
+const $=id=>document.getElementById(id);
+let points=[], model=null, mystery=null, score=0, rounds=0, lastSource="";
+
+function setStatus(message,type=""){const el=$("dataStatus");el.textContent=message;el.className="status"+(type?" "+type:"");}
+function safeNum(x){return Number.isFinite(Number(x))?Number(x):null;}
+const sampleWeather = [
+ ["Mumbai",30,74,2],["Delhi",27,38,1],["Bengaluru",24,66,3],["Chennai",31,70,2],
+ ["Kolkata",29,78,2],["Hyderabad",28,43,1],["Pune",26,51,3],["Jaipur",29,30,1],
+ ["London",14,68,3],["Tokyo",19,59,3],["Cairo",32,26,1],["Sydney",21,61,3],
+ ["New York",16,55,3],["Singapore",30,77,2]
+].map((d,i)=>({name:d[0],temp:d[1],humidity:d[2],code:d[3],lat:cities[i].lat,lon:cities[i].lon}));
+
+async function loadLiveData(){
+ setStatus("Fetching current weather from Open-Meteo…");
+ $("refreshBtn").disabled=true;
+ try {
+  const lats=cities.map(c=>c.lat).join(","), lons=cities.map(c=>c.lon).join(",");
+  const url=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lats)}&longitude=${encodeURIComponent(lons)}&current=temperature_2m,relative_humidity_2m,weather_code&timezone=auto`;
+  const controller=new AbortController(); const timeout=setTimeout(()=>controller.abort(),12000);
+  const response=await fetch(url,{signal:controller.signal,cache:"no-store"});clearTimeout(timeout);
+  if(!response.ok) throw new Error("Weather API returned HTTP "+response.status);
+  const data=await response.json();
+  const records=Array.isArray(data)?data:[data];
+  const next=records.map((d,i)=>({name:cities[i].name,lat:cities[i].lat,lon:cities[i].lon,temp:safeNum(d.current?.temperature_2m),humidity:safeNum(d.current?.relative_humidity_2m),code:safeNum(d.current?.weather_code),time:d.current?.time}))
+    .filter(p=>p.temp!==null&&p.humidity!==null);
+  if(next.length<5) throw new Error("Too few valid weather observations returned");
+  points=next;lastSource="live";
+  setStatus(`Live data loaded successfully: ${points.length} cities. Source: Open-Meteo current weather API.`,"success");
+ } catch(err){
+  points=sampleWeather.map(p=>({...p}));lastSource="sample";
+  setStatus(`Live data could not be reached (${err.name==="AbortError"?"request timed out":err.message}). Showing labelled sample data so the lab still works. Use Refresh live data when online.`,"error");
+ }
+ $("refreshBtn").disabled=false;
+ runModel();
+ $("updatedAt").textContent=(lastSource==="live"?"API observation time is city-local where provided. ":"Sample dataset used. ")+"Page loaded: "+new Date().toLocaleString();
+}
+
+function standardized(data){
+ const means=[0,0], scales=[0,0];
+ data.forEach(p=>{means[0]+=p.temp;means[1]+=p.humidity});
+ means[0]/=data.length;means[1]/=data.length;
+ data.forEach(p=>{scales[0]+=(p.temp-means[0])**2;scales[1]+=(p.humidity-means[1])**2});
+ scales[0]=Math.sqrt(scales[0]/data.length)||1;scales[1]=Math.sqrt(scales[1]/data.length)||1;
+ return {means,scales,xs:data.map(p=>[(p.temp-means[0])/scales[0],(p.humidity-means[1])/scales[1]])};
+}
+function dist2(a,b){return (a[0]-b[0])**2+(a[1]-b[1])**2;}
+function kmeans(data,k,maxIter){
+ const {means,scales,xs}=standardized(data), n=xs.length;
+ // Deterministic farthest-first initialization: reproducible and avoids random output on refresh.
+ const centers=[xs.reduce((best,x)=>dist2(x,[0,0])>dist2(best,[0,0])?x:best,xs[0]).slice()];
+ while(centers.length<k){
+  let best=xs[0],bestD=-1;
+  xs.forEach(x=>{const nearest=Math.min(...centers.map(c=>dist2(x,c)));if(nearest>bestD){bestD=nearest;best=x;}});
+  centers.push(best.slice());
+ }
+ let labels=new Array(n).fill(0),iterations=0;
+ for(let it=0;it<maxIter;it++){
+  let changed=false;
+  xs.forEach((x,i)=>{let c=0,bd=Infinity;centers.forEach((center,j)=>{const d=dist2(x,center);if(d<bd){bd=d;c=j;}});if(labels[i]!==c)changed=true;labels[i]=c;});
+  const sums=centers.map(()=>[0,0,0]);
+  xs.forEach((x,i)=>{sums[labels[i]][0]+=x[0];sums[labels[i]][1]+=x[1];sums[labels[i]][2]++;});
+  sums.forEach((s,j)=>{if(s[2])centers[j]=[s[0]/s[2],s[1]/s[2]];});
+  iterations=it+1;if(!changed&&it>0)break;
+ }
+ // Reassign after final centroid update and calculate WCSS.
+ xs.forEach((x,i)=>{let c=0,bd=Infinity;centers.forEach((center,j)=>{const d=dist2(x,center);if(d<bd){bd=d;c=j;}});labels[i]=c;});
+ let wcss=0;xs.forEach((x,i)=>wcss+=dist2(x,centers[labels[i]]));
+ return {k,labels,centers,iterations,wcss,means,scales,xs};
+}
+function runModel(){
+ if(points.length<2)return;
+ const k=Math.min(Number($("kSelect").value),points.length), it=Number($("iterSelect").value);
+ model=kmeans(points,k,it);
+ points.forEach((p,i)=>p.cluster=model.labels[i]);
+ $("cityCount").textContent=points.length;$("wcss").textContent=model.wcss.toFixed(2);$("iterUsed").textContent=model.iterations;
+ renderTable();renderPlot();renderSummary();resetGame();
+}
+function renderTable(){
+ $("dataTable").innerHTML=points.map(p=>`<tr><td>${escapeHtml(p.name)}</td><td>${p.temp.toFixed(1)} °C</td><td>${p.humidity.toFixed(0)}%</td><td><span class="dot" style="background:${colors[p.cluster]}" aria-hidden="true"></span> Cluster ${p.cluster+1}</td><td>${p.code===null||p.code===undefined?"—":p.code}</td></tr>`).join("");
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderSummary(){
+ const groups=Array.from({length:model.k},(_,i)=>points.filter(p=>p.cluster===i));
+ $("clusterSummary").innerHTML=groups.map((g,i)=>`<div style="border-bottom:1px solid var(--line);padding:10px 0"><b><span class="dot" style="background:${colors[i]}"></span> Cluster ${i+1}</b><br><span class="small">${g.length} cities</span><br><span class="small muted">${g.length?`Mean temp ${ (g.reduce((s,p)=>s+p.temp,0)/g.length).toFixed(1)}°C · Mean humidity ${(g.reduce((s,p)=>s+p.humidity,0)/g.length).toFixed(0)}%`:"No observations assigned"}</span></div>`).join("");
+ $("legend").innerHTML=groups.map((g,i)=>`<span class="legend-item"><span class="dot" style="background:${colors[i]}"></span>Cluster ${i+1} (${g.length})</span>`).join("")+`<span class="legend-item">◆ centroid</span>`;
+}
+function renderPlot(){
+ const canvas=$("plot"),ctx=canvas.getContext("2d"),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+ canvas.width=Math.max(320,Math.floor(rect.width*dpr));canvas.height=Math.floor((window.innerWidth<480?290:350)*dpr);
+ const W=canvas.width,H=canvas.height;ctx.clearRect(0,0,W,H);
+ const pad={l:58*dpr,r:20*dpr,t:20*dpr,b:48*dpr},pw=W-pad.l-pad.r,ph=H-pad.t-pad.b;
+ const xs=points.map(p=>p.temp),ys=points.map(p=>p.humidity),xmin=Math.floor(Math.min(...xs)-2),xmax=Math.ceil(Math.max(...xs)+2),ymin=Math.max(0,Math.floor(Math.min(...ys)-8)),ymax=Math.min(100,Math.ceil(Math.max(...ys)+8));
+ const X=x=>pad.l+(x-xmin)/(xmax-xmin||1)*pw,Y=y=>pad.t+ph-(y-ymin)/(ymax-ymin||1)*ph;
+ ctx.font=`${12*dpr}px system-ui`;ctx.strokeStyle="#e6eaf2";ctx.fillStyle="#647087";ctx.lineWidth=1*dpr;
+ for(let i=0;i<=5;i++){const x=xmin+(xmax-xmin)*i/5,px=X(x);ctx.beginPath();ctx.moveTo(px,pad.t);ctx.lineTo(px,pad.t+ph);ctx.stroke();ctx.fillText(x.toFixed(0),px-8*dpr,H-20*dpr);}
+ for(let i=0;i<=5;i++){const y=ymin+(ymax-ymin)*i/5,py=Y(y);ctx.beginPath();ctx.moveTo(pad.l,py);ctx.lineTo(W-pad.r,py);ctx.stroke();ctx.fillText(y.toFixed(0)+"%",5*dpr,py+4*dpr);}
+ ctx.fillStyle="#334155";ctx.font=`bold ${12*dpr}px system-ui`;ctx.fillText("Temperature (°C)",W/2-48*dpr,H-3*dpr);
+ ctx.save();ctx.translate(15*dpr,H/2);ctx.rotate(-Math.PI/2);ctx.fillText("Relative humidity",0,0);ctx.restore();
+ points.forEach(p=>{const x=X(p.temp),y=Y(p.humidity);ctx.beginPath();ctx.arc(x,y,5.5*dpr,0,Math.PI*2);ctx.fillStyle=colors[p.cluster];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=1.5*dpr;ctx.stroke();ctx.fillStyle="#334155";ctx.font=`${10*dpr}px system-ui`;ctx.fillText(p.name,x+7*dpr,y-7*dpr);});
+ const centers=model.centers.map(c=>({temp:c[0]*model.scales[0]+model.means[0],humidity:c[1]*model.scales[1]+model.means[1]}));
+ centers.forEach((c,i)=>{const x=X(c.temp),y=Y(c.humidity),r=8*dpr;ctx.beginPath();ctx.moveTo(x,y-r);ctx.lineTo(x+r,y);ctx.lineTo(x,y+r);ctx.lineTo(x-r,y);ctx.closePath();ctx.fillStyle=colors[i];ctx.fill();ctx.strokeStyle="#111936";ctx.lineWidth=2*dpr;ctx.stroke();});
+}
+function resetGame(){
+ mystery=null;$("mysteryName").textContent="Press “Start challenge”";$("mysteryFeatures").textContent="The next question uses the current dataset and model.";
+ $("gameFeedback").textContent="Start a challenge when the model is ready.";$("gameFeedback").className="status";
+ $("answerButtons").innerHTML=Array.from({length:model?.k||3},(_,i)=>`<button disabled class="secondary">Cluster ${i+1}</button>`).join("");
+ $("scoreBadge").textContent=`Score: ${score} / ${rounds}`;
+}
+function startChallenge(){
+ if(!model||points.length<2)return;
+ // Keep the selected city's feature values visible but ask the learner to predict its cluster.
+ mystery=points[Math.floor(Math.random()*points.length)];
+ $("mysteryName").textContent=mystery.name;
+ $("mysteryFeatures").textContent=`Temperature: ${mystery.temp.toFixed(1)} °C · Relative humidity: ${mystery.humidity.toFixed(0)}%`;
+ $("gameFeedback").textContent="Choose the cluster you think the model assigned.";
+ $("gameFeedback").className="status";
+ $("answerButtons").innerHTML=Array.from({length:model.k},(_,i)=>`<button class="secondary" data-cluster="${i}">Cluster ${i+1}</button>`).join("");
+ $("answerButtons").querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>answer(Number(btn.dataset.cluster))));
+}
+function answer(choice){
+ if(!mystery)return;
+ const correct=mystery.cluster;rounds++;if(choice===correct)score++;
+ $("scoreBadge").textContent=`Score: ${score} / ${rounds}`;
+ const feedback=$("gameFeedback");feedback.className="status "+(choice===correct?"success":"error");
+ const center=model.centers[correct],idx=points.indexOf(mystery),x=model.xs[idx],distance=Math.sqrt(dist2(x,center));
+ feedback.textContent=(choice===correct?"Correct. ":"Not quite. ")+`${mystery.name} is in Cluster ${correct+1}, the nearest centroid in standardized temperature–humidity space (distance ${distance.toFixed(2)}).`;
+ $("answerButtons").querySelectorAll("button").forEach(btn=>{btn.disabled=true;});
+ mystery=null;
+}
+$("runBtn").addEventListener("click",runModel);
+$("refreshBtn").addEventListener("click",loadLiveData);
+$("resetBtn").addEventListener("click",()=>{score=0;rounds=0;runModel();});
+$("newChallengeBtn").addEventListener("click",startChallenge);
+$("kSelect").addEventListener("change",runModel);$("iterSelect").addEventListener("change",runModel);
+let resizeTimer;window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(model)renderPlot();},120);});
+loadLiveData();
+})();
+</script>
+</body>
+</html>

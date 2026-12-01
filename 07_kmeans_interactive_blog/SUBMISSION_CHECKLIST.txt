@@ -1,0 +1,11 @@
+K-MEANS INTERACTIVE BLOG — SUBMISSION CHECKLIST
+
+[ ] Extract the ZIP into a folder.
+[ ] Open index.html in Chrome/Edge/Firefox.
+[ ] Check that the page layout and all sections load.
+[ ] Click Refresh live data and confirm the status says Live data loaded successfully.
+[ ] Change K from 3 to 2 or 4 and confirm the plot/table update.
+[ ] Change iteration count and click Run K-means.
+[ ] Start Cluster Detective, answer a question, and check the score.
+[ ] Test once with internet disabled: the sample-data fallback should be clearly labelled.
+[ ] If deploying to Netlify, drag the extracted folder (containing index.html) into Netlify Drop.
