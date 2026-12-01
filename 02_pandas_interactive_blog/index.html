@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An interactive Pandas learning blog with live weather data, data cleaning, filtering, aggregation, and a Data Detective game.">
+<title>Pandas Lab — Interactive Data Analysis</title><link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="#home">🐼 Pandas Lab</a><nav><a href="#learn">Learn</a><a href="#live">Live dataset</a><a href="#game">Data Detective</a></nav><span class="pill">Interactive blog</span></header>
+<main id="home">
+<section class="hero"><div class="eyebrow">DATA SCIENCE • HANDS-ON LEARNING</div><h1>Turn messy data into<br><em>clear answers.</em></h1><p>Learn Pandas by exploring a live weather dataset. Filter rows, calculate summaries, export CSV, and test your data skills in a mini-game.</p><div class="hero-actions"><a class="btn primary" href="#live">Explore live data ↓</a><a class="btn secondary" href="#learn">Start learning</a></div><div class="hero-note">No account or API key required · Works as a static website</div></section>
+<section class="stats" aria-label="Pandas workflow"><div><b>01</b><span>Load</span><small>Fetch live records</small></div><div><b>02</b><span>Inspect</span><small>Understand columns</small></div><div><b>03</b><span>Transform</span><small>Filter and summarize</small></div><div><b>04</b><span>Communicate</span><small>Export your findings</small></div></section>
+<section id="learn" class="section"><div class="section-head"><div><div class="eyebrow">THE FIELD GUIDE</div><h2>Pandas, one operation at a time</h2></div><p>Pandas is a Python library for working with labelled, tabular data. A DataFrame is like a spreadsheet with powerful code-based operations.</p></div>
+<div class="lesson-grid">
+<article class="lesson"><div class="lesson-icon">📥</div><h3>1. Load data</h3><p>Read CSV files or pull structured data from an API. Start by checking its shape and column names.</p><pre><code>import pandas as pd
+
+df = pd.read_csv("weather.csv")
+print(df.head())
+print(df.shape)</code></pre><span class="tag">read_csv · head · shape</span></article>
+<article class="lesson"><div class="lesson-icon">🧹</div><h3>2. Clean & select</h3><p>Choose useful columns, detect missing values, and convert values to the right types.</p><pre><code>df = df.dropna(subset=["temperature_2m"])
+df = df[["time", "temperature_2m"]]
+df["time"] = pd.to_datetime(df["time"])</code></pre><span class="tag">dropna · loc · to_datetime</span></article>
+<article class="lesson"><div class="lesson-icon">🔎</div><h3>3. Filter rows</h3><p>Boolean masks select records that satisfy a condition. Combine conditions with parentheses.</p><pre><code>warm = df[df["temperature_2m"] >= 30]
+print(warm.shape[0])</code></pre><span class="tag">Boolean indexing</span></article>
+<article class="lesson"><div class="lesson-icon">📊</div><h3>4. Summarize</h3><p>Use descriptive statistics and groupby to turn many rows into a useful summary.</p><pre><code>print(df["temperature_2m"].mean())
+summary = df.groupby("day").agg(
+    avg_temp=("temperature_2m", "mean")
+)</code></pre><span class="tag">mean · describe · groupby</span></article>
+</div></section>
+<section id="live" class="section live-section"><div class="section-head"><div><div class="eyebrow">LIVE DATA WORKBENCH</div><h2>Explore current weather</h2></div><p>Fetch hourly forecast observations from Open-Meteo. Change the location, filter temperatures, sort the table, and download the records as CSV.</p></div>
+<div class="controls"><label>City<select id="city"><option value="19.076,72.878,Mumbai">Mumbai</option><option value="18.520,73.856,Pune">Pune</option><option value="28.6139,77.2090,New Delhi">New Delhi</option><option value="12.9716,77.5946,Bengaluru">Bengaluru</option><option value="13.0827,80.2707,Chennai">Chennai</option><option value="22.5726,88.3639,Kolkata">Kolkata</option></select></label><label>Minimum temperature (°C)<input id="minTemp" type="number" value="-100" min="-100" max="100"></label><label>Sort by<select id="sortBy"><option value="time">Time</option><option value="temperature_2m">Temperature</option><option value="relative_humidity_2m">Humidity</option><option value="precipitation">Precipitation</option></select></label><button id="loadBtn" class="btn primary">Fetch live data</button><button id="csvBtn" class="btn secondary" disabled>Download CSV</button></div>
+<div id="status" class="status" role="status">Ready. Fetch the latest hourly forecast to begin.</div><div class="metric-grid"><div class="metric"><span>Records shown</span><b id="recordCount">—</b></div><div class="metric"><span>Mean temperature</span><b id="meanTemp">—</b></div><div class="metric"><span>Maximum temperature</span><b id="maxTemp">—</b></div><div class="metric"><span>Mean humidity</span><b id="meanHumidity">—</b></div></div>
+<div class="table-wrap"><table><thead><tr><th>Time</th><th>Temperature (°C)</th><th>Humidity (%)</th><th>Precipitation (mm)</th><th>Wind (km/h)</th></tr></thead><tbody id="weatherRows"><tr><td colspan="5" class="empty">No data loaded yet.</td></tr></tbody></table></div><p class="source-note">Source: Open-Meteo Forecast API. Forecast values are not observed historical measurements. API availability requires an internet connection. <a href="https://open-meteo.com/" target="_blank" rel="noopener">Data source and terms</a>.</p>
+<div class="code-panel"><div><span class="eyebrow">PANDAS EQUIVALENT</span><h3>How you'd analyze this in Python</h3></div><pre><code>import pandas as pd
+
+# Load a downloaded CSV into a DataFrame
+df = pd.read_csv("weather.csv")
+# Select warm hours and summarize their temperature
+warm = df[df["temperature_2m"] >= 30]
+print(warm["temperature_2m"].describe())
+# Sort the DataFrame by temperature
+print(df.sort_values("temperature_2m", ascending=False).head())</code></pre><p class="muted">The interactive table uses JavaScript in the browser; these examples show the equivalent Pandas workflow in Python.</p></div>
+</section>
+<section id="game" class="section game-section"><div class="section-head"><div><div class="eyebrow">MINI GAME</div><h2>Data Detective 🕵️</h2></div><p>Use your data-analysis instincts. Answer each question about DataFrames, filtering, and summaries to earn points.</p></div>
+<div class="game-card"><div class="game-top"><span id="roundLabel">QUESTION 1 OF 5</span><span class="score">SCORE <b id="score">0</b></span></div><div class="progress"><span id="progressBar"></span></div><h3 id="question">Which Pandas function reads a CSV file?</h3><div id="answers" class="answers"></div><div id="feedback" class="feedback" aria-live="polite"></div><button id="nextBtn" class="btn primary" disabled>Next question →</button></div>
+</section>
+<section class="closing"><div class="eyebrow">THE TAKEAWAY</div><h2>Data work is a sequence of small, testable steps.</h2><p>Load carefully. Inspect before transforming. Check your assumptions. Summarize only after you understand the columns.</p><a class="btn primary" href="#live">Try the dataset again ↑</a></section>
+</main><footer><span>🐼 Pandas Lab</span><span>Built for learning · Live API data · No API key required</span></footer><script src="static/app.js"></script></body></html>
