@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Association Rule Learning | Interactive Lab</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="eyebrow">MACHINE LEARNING · INTERACTIVE BLOG</div>
+  <h1>Association Rule Learning</h1>
+  <p>Discover which items tend to appear together. Explore support, confidence, and lift using a transparent market-basket dataset.</p>
+  <div class="hero-actions"><a class="button" href="#lab">Open the rule lab</a><a class="text-link" href="#theory">Read the theory ↓</a></div>
+  <div class="live-pill"><span class="pulse"></span><span id="dataStatus">Loading live data source…</span></div>
+</header>
+<nav><a href="#theory">Theory</a><a href="#lab">Rule Lab</a><a href="#game">Rule Detective</a><a href="#data">Data & Method</a></nav>
+<main>
+<section id="theory" class="section">
+  <div class="section-heading"><span>01 / CONCEPT</span><h2>From transactions to patterns</h2></div>
+  <p>Association Rule Learning finds relationships between items in transaction data. A rule <code>A → B</code> means transactions containing A are examined for how often they also contain B. It describes co-occurrence, not causation.</p>
+  <div class="metrics-grid">
+    <article class="metric"><div class="metric-symbol">S</div><h3>Support</h3><p>How often A and B occur together.</p><code>support(A→B) = count(A∪B) / N</code></article>
+    <article class="metric"><div class="metric-symbol">C</div><h3>Confidence</h3><p>How often B appears when A appears.</p><code>confidence(A→B) = support(A∪B) / support(A)</code></article>
+    <article class="metric"><div class="metric-symbol">L</div><h3>Lift</h3><p>How much more often A and B co-occur than expected if independent.</p><code>lift(A→B) = confidence(A→B) / support(B)</code></article>
+  </div>
+  <div class="callout"><strong>Interpret lift carefully:</strong> lift &gt; 1 indicates positive association, lift ≈ 1 suggests independence, and lift &lt; 1 indicates negative association. A high lift from only one or two transactions may be unreliable.</div>
+</section>
+<section id="lab" class="section shaded">
+  <div class="section-heading"><span>02 / EXPERIMENT</span><h2>Interactive rule lab</h2></div>
+  <p>Adjust thresholds and inspect the rules generated from the current transaction dataset. The calculations run locally in your browser.</p>
+  <div class="lab-layout">
+    <div class="panel controls">
+      <h3>Rule settings</h3>
+      <label for="minSupport">Minimum support <output id="supportOut">20%</output></label>
+      <input id="minSupport" type="range" min="5" max="80" step="5" value="20">
+      <label for="minConfidence">Minimum confidence <output id="confidenceOut">50%</output></label>
+      <input id="minConfidence" type="range" min="10" max="100" step="5" value="50">
+      <label for="minLift">Minimum lift <output id="liftOut">1.00</output></label>
+      <input id="minLift" type="range" min="0.5" max="3" step="0.1" value="1">
+      <label for="antecedent">Antecedent item</label><select id="antecedent"><option value="all">All items</option></select>
+      <button id="refreshRules" class="button full">Generate rules</button>
+      <button id="resetRules" class="button secondary full">Reset thresholds</button>
+      <p class="small muted" id="transactionCount">Calculating from dataset…</p>
+    </div>
+    <div class="panel results">
+      <div class="result-top"><h3>Discovered rules</h3><span id="ruleCount" class="count">0 rules</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Rule</th><th>Support</th><th>Confidence</th><th>Lift</th></tr></thead><tbody id="rulesBody"><tr><td colspan="4">Preparing rules…</td></tr></tbody></table></div>
+      <p id="emptyRules" class="muted hidden">No rules meet these thresholds. Lower one or more thresholds and try again.</p>
+      <div class="chart-wrap"><h4>Item frequency</h4><div id="frequencyChart" class="bars"></div></div>
+    </div>
+  </div>
+</section>
+<section id="game" class="section">
+  <div class="section-heading"><span>03 / MINI GAME</span><h2>Rule Detective</h2></div>
+  <p>Read the evidence, then predict whether the rule has lift above 1. You earn points for correct answers. The game uses the same transaction data as the lab.</p>
+  <div class="game-card">
+    <div class="game-top"><span class="game-tag">CASE FILE</span><span>Score: <strong id="score">0</strong> / <strong id="attempts">0</strong></span></div>
+    <div id="casePrompt" class="case-prompt">Loading a case…</div>
+    <div id="caseStats" class="case-stats"></div>
+    <div class="choices"><button class="choice" data-answer="above">Lift above 1</button><button class="choice" data-answer="equal">Lift about 1</button><button class="choice" data-answer="below">Lift below 1</button></div>
+    <div id="gameFeedback" class="feedback" aria-live="polite">Choose the best answer.</div>
+    <button id="nextCase" class="button">Next case →</button>
+  </div>
+</section>
+<section id="data" class="section shaded">
+  <div class="section-heading"><span>04 / TRANSPARENCY</span><h2>Data source and limitations</h2></div>
+  <div class="data-grid">
+    <div><h3>Dataset</h3><p id="sourceDescription">A built-in example transaction dataset is included so the lab works offline.</p><p>The page attempts to load a public live transaction dataset when online. If that source is unavailable, it automatically uses the bundled fallback dataset and clearly reports which source is active.</p><p class="small muted">“Live” means a remote source is fetched when the page loads; it does not mean transactions stream continuously. The external dataset may be historical rather than current retail activity.</p></div>
+    <div><h3>Method</h3><ul><li>Pairwise association rules A → B and B → A are calculated from baskets.</li><li>Support is the share of all baskets containing both items.</li><li>Confidence is conditional frequency; lift compares it with the consequent's baseline frequency.</li><li>Only singleton-to-singleton rules are generated in this teaching demo; full Apriori can discover multi-item itemsets.</li></ul></div>
+  </div>
+  <details><summary>View transactions used</summary><div id="transactionsPreview" class="transactions"></div></details>
+</section>
+</main>
+<footer><span>Association Rule Learning Lab</span><span>Educational demo · No account or backend required</span></footer>
+<script src="app.js"></script>
+</body></html>
