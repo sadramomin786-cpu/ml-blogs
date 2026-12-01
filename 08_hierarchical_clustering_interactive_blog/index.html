@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An interactive student blog explaining hierarchical clustering with live weather data and a clustering game.">
+<title>Hierarchical Clustering — Interactive ML Blog</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <nav><a class="brand" href="#">ML FIELD NOTES</a><a href="#live">Live lab</a><a href="#dendrogram-guide">Dendrogram</a><a href="#linkages">Linkages</a><a href="#game">Cluster game</a><a href="#theory">Theory</a></nav>
+  <div class="hero-inner">
+    <p class="eyebrow">MACHINE LEARNING • INTERACTIVE BLOG</p>
+    <h1>Hierarchical<br><span>Clustering</span></h1>
+    <p class="lead">Discover how data points become groups—one merge at a time. Explore the dendrogram, experiment with linkage methods, and test your instincts in a mini-game.</p>
+    <a class="cta" href="#live">Explore the live lab ↓</a>
+  </div>
+  <div class="hero-art" aria-hidden="true"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div><div class="orb orb4"></div><div class="orbit"></div></div>
+</header>
+<main>
+<section class="intro section" id="theory">
+ <div><p class="eyebrow">01 / THE IDEA</p><h2>Groups without choosing them first.</h2></div>
+ <div class="intro-copy"><p><strong>Hierarchical clustering</strong> is an unsupervised learning method that builds a hierarchy of clusters. Unlike k-means, you do not have to specify the final number of clusters before building the hierarchy.</p><p>This page focuses on <strong>agglomerative clustering</strong>: start with every observation as its own cluster, then repeatedly merge the closest clusters until everything is connected.</p></div>
+</section>
+<section class="steps section">
+ <article><span>01</span><h3>Start small</h3><p>Each data point begins as an individual cluster.</p></article>
+ <article><span>02</span><h3>Measure distance</h3><p>Choose how distance between two clusters is calculated: single, complete, or average linkage.</p></article>
+ <article><span>03</span><h3>Merge & repeat</h3><p>Join the closest pair, record the merge distance, and continue building a tree.</p></article>
+</section>
+<section class="section live-section" id="live">
+ <div class="section-head"><div><p class="eyebrow">04 / LIVE DATA LAB</p><h2>Cluster today's weather</h2><p class="sub">Fetch current conditions for a set of cities, then cluster them using temperature, humidity, and wind speed. The data comes from the Open-Meteo public API; internet access is required.</p></div><div class="live-pill"><i></i> LIVE API</div></div>
+ <div class="controls">
+  <label>Linkage method<select id="linkage"><option value="single">Single linkage</option><option value="complete">Complete linkage</option><option value="average" selected>Average linkage</option></select></label>
+  <label>Cut into clusters <div class="range-line"><input id="kRange" type="range" min="2" max="5" value="3"><output id="kOut">3</output></div></label>
+  <button id="refreshBtn" class="button">Fetch live data ↻</button>
+ </div>
+ <div id="status" class="status" role="status">Ready to fetch current weather data.</div>
+ <div class="lab-grid">
+  <div class="panel chart-panel"><div class="panel-head"><h3>Feature map</h3><span class="tag">scaled features</span></div><canvas id="scatter" width="720" height="430" aria-label="Scatter plot of clustered cities"></canvas><p class="hint">Horizontal: temperature · Vertical: humidity. Color indicates the cluster at the selected cut.</p></div>
+  <div class="panel"><div class="panel-head"><h3>Current observations</h3><span id="countTag" class="tag">0 cities</span></div><div class="table-wrap"><table><thead><tr><th>City</th><th>°C</th><th>Humidity</th><th>Wind</th><th>Cluster</th></tr></thead><tbody id="weatherRows"><tr><td colspan="5" class="empty">Fetch data to populate this table.</td></tr></tbody></table></div></div>
+ </div>
+ <div class="panel dendro-panel"><div class="panel-head"><div><h3>Merge history</h3><p class="hint">A compact dendrogram-style view of the agglomerative merge sequence.</p></div><span class="tag" id="mergeTag">No merges yet</span></div><div id="dendrogram" class="dendrogram"><p class="empty">Your merge history will appear here.</p></div><div id="mergeList" class="merge-list"></div></div>
+ <p class="source-note">Data source: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Weather values change over time. This demo fetches current conditions; it does not claim that weather clusters have predictive meaning. Features are standardized before distance calculations.</p>
+</section>
+<section class="section game-section" id="game">
+ <div class="section-head"><div><p class="eyebrow">05 / LEARNING GAME</p><h2>Merge or miss?</h2><p class="sub">A quick challenge: choose the pair of points that should merge next. This round uses a small teaching dataset so the correct answer is reproducible.</p></div><div class="score-box"><span>YOUR SCORE</span><strong id="score">0</strong></div></div>
+ <div class="game-grid">
+  <div class="panel"><div class="panel-head"><h3>Point map</h3><span class="tag">Euclidean distance</span></div><canvas id="gameCanvas" width="600" height="360" aria-label="Game points map"></canvas><div class="hint">Points with similar positions are generally closer, but cluster linkage can change which pair is closest.</div></div>
+  <div class="panel game-controls"><p class="eyebrow">ROUND <span id="round">1</span> / 5</p><h3>Which two points merge next?</h3><p class="sub">Pick the pair with the smallest distance between their current clusters.</p><div id="choices" class="choices"></div><div id="gameFeedback" class="feedback" role="status">Select a pair to begin.</div><button id="nextRound" class="button" disabled>Next round →</button><button id="restartGame" class="button secondary">Restart game</button></div>
+ </div>
+</section>
+<section class="section compare">
+ <p class="eyebrow">06 / WHEN TO USE IT</p><h2>What it is—and what it isn't.</h2>
+ <div class="compare-grid"><article><h3>Useful when</h3><ul><li>You want to inspect nested group structure.</li><li>The dataset is small or medium-sized.</li><li>You need a visual explanation of how groups form.</li></ul></article><article><h3>Watch out for</h3><ul><li>It can be expensive on large datasets.</li><li>Early merges are usually not undone.</li><li>Results depend on scaling, distance, and linkage choice.</li></ul></article></div>
+</section>
+<section class="section guide-section" id="dendrogram-guide">
+ <p class="eyebrow">02 / VISUAL GUIDE</p>
+ <h2>How to read a dendrogram</h2>
+ <div class="guide-layout">
+  <div class="guide-copy">
+   <p>A <strong>dendrogram</strong> is a tree-shaped diagram that shows how observations or clusters are joined during hierarchical clustering. In agglomerative clustering, every observation starts alone; the algorithm repeatedly merges the closest clusters.</p>
+   <ul>
+    <li><strong>Leaves:</strong> the individual observations at the bottom of a conventional dendrogram.</li>
+    <li><strong>Branches:</strong> show which observations or groups are joined together.</li>
+    <li><strong>Merge height:</strong> represents the distance or dissimilarity at which two clusters are merged. A higher merge generally means the groups were less similar.</li>
+    <li><strong>Horizontal cut:</strong> drawing a horizontal line across the tree gives a set of clusters. Cutting lower usually produces more clusters; cutting higher produces fewer.</li>
+   </ul>
+   <p class="hint">In the live lab below, the merge-history bars summarize merge distances. They are a compact teaching view, not a full branch-and-leaf dendrogram.</p>
+  </div>
+  <div class="panel dendro-example">
+   <h3>Illustrative dendrogram</h3>
+   <svg viewBox="0 0 440 260" role="img" aria-label="Illustrative dendrogram with four observations merging into two groups and then one cluster">
+    <line x1="30" y1="210" x2="410" y2="210" stroke="#d9ddd4" stroke-width="1"/>
+    <g fill="none" stroke="#153d35" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+     <path d="M55 210 V170 H95 V210"/>
+     <path d="M135 210 V170 H95"/>
+     <path d="M75 170 V115 H205 V170"/>
+     <path d="M315 210 V150 H355 V210"/>
+     <path d="M335 150 V115 H205"/>
+     <path d="M205 115 V55 H335 V115"/>
+    </g>
+    <g fill="#1f6f5c"><circle cx="55" cy="210" r="5"/><circle cx="95" cy="210" r="5"/><circle cx="135" cy="210" r="5"/><circle cx="315" cy="210" r="5"/><circle cx="355" cy="210" r="5"/></g>
+    <g fill="#18201e" font-family="Arial, sans-serif" font-size="12" text-anchor="middle">
+     <text x="55" y="232">A</text><text x="95" y="232">B</text><text x="135" y="232">C</text><text x="315" y="232">D</text><text x="355" y="232">E</text>
+     <text x="270" y="42">Final merge</text>
+    </g>
+    <line x1="25" y1="135" x2="415" y2="135" stroke="#f28b62" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="408" y="127" fill="#b85b3d" font-family="Arial, sans-serif" font-size="10" text-anchor="end">Example cut</text>
+    <text x="12" y="18" fill="#68736d" font-family="Arial, sans-serif" font-size="10">Higher distance</text>
+    <text x="12" y="250" fill="#68736d" font-family="Arial, sans-serif" font-size="10">Lower distance</text>
+   </svg>
+   <p class="hint">Conceptual example only; the exact shape depends on the data and linkage method.</p>
+  </div>
+ </div>
+</section>
+<section class="section linkage-section" id="linkages">
+ <p class="eyebrow">03 / LINKAGE METHODS</p>
+ <h2>Linkage: how cluster distance is defined</h2>
+ <p class="sub">Linkage decides how to calculate the distance between two clusters. The same observations can form different hierarchies under different linkage methods.</p>
+ <div class="linkage-cards">
+  <article><span class="linkage-number">01</span><h3>Single linkage</h3><p>Uses the <strong>minimum</strong> distance between any point in cluster A and any point in cluster B.</p><div class="formula">D(A,B) = min d(a,b)</div><div class="mini-dendrogram"><svg viewBox="0 0 300 94" role="img" aria-label="Illustrative single linkage dendrogram with a chaining pattern"><g fill="none" stroke="#1f6f5c" stroke-width="2.5" stroke-linecap="round"><path d="M30 76V61H65V76M65 61V48H105V61M105 48V35H145V48M145 35V22H190V35M190 22V12H250V22"/></g><g fill="#1f6f5c"><circle cx="30" cy="76" r="3"/><circle cx="65" cy="76" r="3"/><circle cx="105" cy="76" r="3"/><circle cx="145" cy="76" r="3"/><circle cx="190" cy="76" r="3"/><circle cx="250" cy="76" r="3"/></g><g fill="#68736d" font-size="10" text-anchor="middle"><text x="30" y="90">A</text><text x="65" y="90">B</text><text x="105" y="90">C</text><text x="145" y="90">D</text><text x="190" y="90">E</text><text x="250" y="90">F</text></g></svg><p class="hint">Typical teaching sketch: gradual, chain-like merges.</p></div><p class="linkage-note"><strong>Strength:</strong> can find irregularly shaped groups. <strong>Limitation:</strong> may create a chaining effect, joining groups through nearby points.</p></article>
+  <article><span class="linkage-number">02</span><h3>Complete linkage</h3><p>Uses the <strong>maximum</strong> pairwise distance between points in the two clusters.</p><div class="formula">D(A,B) = max d(a,b)</div><div class="mini-dendrogram"><svg viewBox="0 0 300 94" role="img" aria-label="Illustrative complete linkage dendrogram with compact pair merges"><g fill="none" stroke="#1f6f5c" stroke-width="2.5" stroke-linecap="round"><path d="M35 76V48H70V76M105 76V48H140V76M52 48V28H122V48M180 76V48H215V76M197 48V28H267V48M87 28V12H232V28"/></g><g fill="#1f6f5c"><circle cx="35" cy="76" r="3"/><circle cx="70" cy="76" r="3"/><circle cx="105" cy="76" r="3"/><circle cx="140" cy="76" r="3"/><circle cx="180" cy="76" r="3"/><circle cx="215" cy="76" r="3"/><circle cx="250" cy="76" r="3"/></g><g fill="#68736d" font-size="10" text-anchor="middle"><text x="35" y="90">A</text><text x="70" y="90">B</text><text x="105" y="90">C</text><text x="140" y="90">D</text><text x="180" y="90">E</text><text x="215" y="90">F</text><text x="250" y="90">G</text></g></svg><p class="hint">Typical teaching sketch: compact groups merge at higher distances.</p></div><p class="linkage-note"><strong>Strength:</strong> tends to produce compact clusters. <strong>Limitation:</strong> distant points and outliers can strongly affect merges.</p></article>
+  <article><span class="linkage-number">03</span><h3>Average linkage</h3><p>Uses the <strong>average</strong> of all pairwise distances between points in the two clusters.</p><div class="formula">D(A,B) = average d(a,b)</div><div class="mini-dendrogram"><svg viewBox="0 0 300 94" role="img" aria-label="Illustrative average linkage dendrogram with balanced merge levels"><g fill="none" stroke="#1f6f5c" stroke-width="2.5" stroke-linecap="round"><path d="M35 76V55H70V76M105 76V55H140V76M52 55V38H122V55M180 76V48H215V76M197 48V38H267V48M87 38V18H232V38"/></g><g fill="#1f6f5c"><circle cx="35" cy="76" r="3"/><circle cx="70" cy="76" r="3"/><circle cx="105" cy="76" r="3"/><circle cx="140" cy="76" r="3"/><circle cx="180" cy="76" r="3"/><circle cx="215" cy="76" r="3"/><circle cx="250" cy="76" r="3"/></g><g fill="#68736d" font-size="10" text-anchor="middle"><text x="35" y="90">A</text><text x="70" y="90">B</text><text x="105" y="90">C</text><text x="140" y="90">D</text><text x="180" y="90">E</text><text x="215" y="90">F</text><text x="250" y="90">G</text></g></svg><p class="hint">Typical teaching sketch: merges reflect average cross-cluster distance.</p></div><p class="linkage-note"><strong>Strength:</strong> balances single and complete linkage. <strong>Limitation:</strong> can be less intuitive to explain than the minimum or maximum rule.</p></article>
+  <article><span class="linkage-number">04</span><h3>Ward linkage</h3><p>Merges the pair that causes the smallest increase in within-cluster sum of squares (variance).</p><div class="formula">Minimize increase in SSE</div><div class="mini-dendrogram"><svg viewBox="0 0 300 94" role="img" aria-label="Illustrative Ward linkage dendrogram with balanced compact groups"><g fill="none" stroke="#1f6f5c" stroke-width="2.5" stroke-linecap="round"><path d="M35 76V53H70V76M105 76V53H140V76M52 53V32H122V53M180 76V53H215V76M197 53V32H267V53M87 32V12H232V32"/></g><g fill="#1f6f5c"><circle cx="35" cy="76" r="3"/><circle cx="70" cy="76" r="3"/><circle cx="105" cy="76" r="3"/><circle cx="140" cy="76" r="3"/><circle cx="180" cy="76" r="3"/><circle cx="215" cy="76" r="3"/><circle cx="250" cy="76" r="3"/></g><g fill="#68736d" font-size="10" text-anchor="middle"><text x="35" y="90">A</text><text x="70" y="90">B</text><text x="105" y="90">C</text><text x="140" y="90">D</text><text x="180" y="90">E</text><text x="215" y="90">F</text><text x="250" y="90">G</text></g></svg><p class="hint">Typical teaching sketch: favors compact, balanced groups.</p></div><p class="linkage-note"><strong>Strength:</strong> often creates compact, reasonably balanced clusters. <strong>Limitation:</strong> is usually paired with Euclidean distance and is not currently implemented in this demo.</p></article>
+ </div>
+ <div class="note-strip"><strong>For this project:</strong> the live lab implements Single, Complete, and Average linkage. Ward linkage is included here as a theory concept only.</div>
+</section>
+</main>
+<footer><span>ML FIELD NOTES</span><span>Built for learning • Hierarchical clustering</span><a href="#top">Back to top ↑</a></footer>
+<script src="app.js"></script>
+</body></html>
