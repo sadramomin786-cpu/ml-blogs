@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive beginner-friendly blog about NumPy arrays, vectorization, indexing, and numerical computing in Python.">
+  <meta name="theme-color" content="#15131f">
+  <title>NumPy Lab — Make Data Move</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="NumPy Lab home"><span class="brand-mark">N</span><span>numpy<span class="brand-muted">.lab</span></span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a href="#learn">Learn</a><a href="#playground">Playground</a><a href="#game">Mini game</a>
+    </nav>
+    <a class="header-cta" href="#playground">Start exploring <span aria-hidden="true">↗</span></a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+  </header>
+
+  <main id="main">
+    <section class="hero section-wrap" id="top">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="status-dot"></span> THE FRIENDLY GUIDE TO NUMERICAL PYTHON</div>
+        <h1>Make your data<br><span class="gradient-text">move faster.</span></h1>
+        <p class="hero-lede">Meet NumPy: the Python library that turns lists of numbers into powerful arrays. Learn the essentials, experiment safely, and test your skills.</p>
+        <div class="hero-actions"><a class="button button-primary" href="#learn">Explore the basics <span aria-hidden="true">↓</span></a><a class="text-link" href="#game">Jump into the game <span aria-hidden="true">→</span></a></div>
+        <div class="hero-proof"><div class="avatar-stack" aria-hidden="true"><span>N</span><span>Σ</span><span>01</span></div><p><strong>Learn by doing</strong><br><span>Short notes · Live examples · Mini quiz</span></p></div>
+      </div>
+      <div class="hero-art" aria-label="Illustration of a NumPy array grid">
+        <div class="art-glow"></div>
+        <div class="floating-tag tag-top">ndarray <span>↗</span></div>
+        <div class="array-window">
+          <div class="window-top"><div class="window-dots"><i></i><i></i><i></i></div><span>array_preview.py</span><span class="window-run">● running</span></div>
+          <div class="array-code"><span class="code-muted">01</span> <span class="code-purple">import</span> <span class="code-white">numpy</span> <span class="code-purple">as</span> <span class="code-green">np</span><br><span class="code-muted">02</span> <span class="code-white">scores</span> = <span class="code-green">np</span>.<span class="code-yellow">array</span>([<span class="code-orange">82</span>, <span class="code-orange">94</span>, <span class="code-orange">77</span>, <span class="code-orange">89</span>])<br><span class="code-muted">03</span> <span class="code-white">scores</span> <span class="code-purple">+</span> <span class="code-orange">5</span><br><span class="code-muted">04</span> <span class="code-comment"># add 5 to every score</span></div>
+          <div class="array-grid" aria-hidden="true"><div>82</div><div>94</div><div>77</div><div>89</div><div class="grid-arrow">+</div><div>5</div><div>5</div><div>5</div><div>5</div><div class="grid-arrow">=</div><div>87</div><div>99</div><div>82</div><div>94</div></div>
+          <div class="result-strip"><span class="result-check">✓</span><span>Vectorized in one expression</span><span class="result-time">fast + clear</span></div>
+        </div>
+        <div class="floating-tag tag-bottom"><span class="tag-spark">✳</span> less looping, more doing</div>
+        <span class="decor decor-one" aria-hidden="true">✳</span><span class="decor decor-two" aria-hidden="true">＋</span>
+      </div>
+      <div class="hero-bottom"><span>01 / LEARN THE BUILDING BLOCKS</span><span class="scroll-mark">SCROLL TO EXPLORE <span aria-hidden="true">↓</span></span></div>
+    </section>
+
+    <section class="section-wrap learn-section" id="learn">
+      <div class="section-heading"><div><div class="eyebrow">THE FOUNDATION</div><h2>Small arrays.<br><span class="muted-heading">Big possibilities.</span></h2></div><p>NumPy (Numerical Python) helps you work with numerical data using efficient, multidimensional arrays and a handy set of mathematical tools.</p></div>
+      <div class="concept-grid">
+        <article class="concept-card concept-featured"><div class="card-topline"><span class="concept-number">01</span><span class="concept-icon icon-violet">▦</span></div><h3>Meet the ndarray</h3><p>A NumPy array stores values in a structured grid. Arrays are useful for vectors, matrices, images, measurements, and more.</p><div class="mini-array" aria-label="One-dimensional array containing 4, 8, 12, 16"><span>4</span><span>8</span><span>12</span><span>16</span></div><code>np.array([4, 8, 12, 16])</code></article>
+        <article class="concept-card"><div class="card-topline"><span class="concept-number">02</span><span class="concept-icon icon-mint">↗</span></div><h3>Vectorized operations</h3><p>Apply an operation to every element directly instead of writing a manual loop.</p><pre><code>values = np.array([2, 4, 6])
+values * 3
+# array([6, 12, 18])</code></pre><span class="concept-foot">ONE EXPRESSION, MANY VALUES</span></article>
+        <article class="concept-card"><div class="card-topline"><span class="concept-number">03</span><span class="concept-icon icon-orange">⌗</span></div><h3>Index & slice</h3><p>Access one item or select a range. Python indexing starts at zero.</p><pre><code>values = np.array([10, 20, 30, 40])
+values[0]   # 10
+values[1:3] # [20, 30]</code></pre><span class="concept-foot">PICK JUST WHAT YOU NEED</span></article>
+        <article class="concept-card"><div class="card-topline"><span class="concept-number">04</span><span class="concept-icon icon-blue">∑</span></div><h3>Summaries in a snap</h3><p>Find totals, averages, minimums, and maximums with readable built-in methods.</p><pre><code>values.sum()  # total
+values.mean() # average
+values.max()  # largest</code></pre><span class="concept-foot">TURN DATA INTO INSIGHT</span></article>
+      </div>
+      <div class="note-band"><div class="note-icon">i</div><p><strong>Remember:</strong> a Python list and a NumPy array are not identical. For example, multiplying a list by 2 repeats the list, while multiplying a NumPy array by 2 doubles each numeric element.</p><span class="note-scribble" aria-hidden="true">good to know ↗</span></div>
+    </section>
+
+    <section class="playground-section" id="playground">
+      <div class="section-wrap playground-wrap">
+        <div class="section-heading playground-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR TURN</div><h2>Welcome to the<br><span class="muted-heading">array playground.</span></h2></div><p>Change the values, choose an operation, and see a preview of the result alongside the NumPy code you would write in Python.</p></div>
+        <div class="playground-panel">
+          <div class="panel-toolbar"><div class="panel-label"><span class="terminal-dot"></span> INTERACTIVE CONSOLE</div><button class="reset-link" id="resetPlayground" type="button">↻ Reset example</button></div>
+          <div class="playground-layout">
+            <div class="playground-controls">
+              <label class="field-label" for="arrayInput">1. Enter numbers <span>comma-separated</span></label>
+              <input id="arrayInput" class="text-input mono" type="text" value="3, 7, 2, 9, 5" autocomplete="off" spellcheck="false" aria-describedby="arrayHelp arrayError">
+              <div class="helper-row"><span id="arrayHelp">Example: 3, 7, 2, 9</span><span id="arrayCount">5 values</span></div>
+              <p class="error-message" id="arrayError" role="alert" hidden>Please enter 1–12 valid numbers, separated by commas.</p>
+              <label class="field-label" for="operationSelect">2. Choose an operation</label>
+              <select id="operationSelect" class="text-input">
+                <option value="add">Add a scalar to every value</option><option value="multiply">Multiply every value</option><option value="square">Square every value</option><option value="sum">Find the sum</option><option value="mean">Find the average (mean)</option><option value="max">Find the maximum</option><option value="min">Find the minimum</option><option value="sort">Sort smallest to largest</option>
+              </select>
+              <div id="scalarWrap"><label class="field-label" for="scalarInput">3. Scalar value</label><input id="scalarInput" class="text-input mono" type="number" value="2" step="any"></div>
+              <button class="button button-primary run-button" id="runArray" type="button">Run operation <span aria-hidden="true">▶</span></button>
+              <p class="microcopy">This in-browser preview uses JavaScript to demonstrate the result. The Python snippet shows the equivalent NumPy operation.</p>
+            </div>
+            <div class="playground-output">
+              <div class="output-head"><span><span class="live-dot"></span> OUTPUT</span><span id="outputType">ndarray · 1D</span></div>
+              <div class="output-content"><p class="output-label">RESULT</p><div id="arrayResult" class="array-result mono" aria-live="polite">[5, 9, 4, 11, 7]</div><div class="result-bars" id="resultBars" aria-label="Result values shown as bars"></div><div class="output-stats"><div><span>ELEMENTS</span><strong id="statLength">5</strong></div><div><span>SUM</span><strong id="statSum">36</strong></div><div><span>MEAN</span><strong id="statMean">7.2</strong></div></div></div>
+              <div class="python-code-head"><span>PYTHON / NUMPY</span><button type="button" class="copy-button" id="copyCode">Copy code ⧉</button></div>
+              <pre class="python-code"><code id="pythonCode">import numpy as np
+
+arr = np.array([3, 7, 2, 9, 5])
+result = arr + 2
+print(result)</code></pre>
+              <p id="copyStatus" class="copy-status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+        <div class="playground-tip"><span>✦</span> Try it: switch the operation from <strong>Add a scalar</strong> to <strong>Mean</strong> and compare the output.</div>
+      </div>
+    </section>
+
+    <section class="section-wrap game-section" id="game">
+      <div class="game-intro"><div class="eyebrow">THE PRACTICE ROUND</div><h2>Ready, Array<br><span class="muted-heading">Ranger?</span></h2><p>Eight quick questions. Pick an answer, build your score, and level up your NumPy basics. Questions and options shuffle on every new game.</p><div class="game-stats"><div><strong>08</strong><span>QUESTIONS</span></div><div><strong>∞</strong><span>REPLAYS</span></div><div><strong>0</strong><span>INSTALLS</span></div></div><div class="game-decoration" aria-hidden="true"><span>np.array()</span><span>+ − × ÷</span><span>shape</span></div></div>
+        <div class="quiz-card">
+          <div class="quiz-top"><div class="quiz-pill"><span class="quiz-dot"></span> ARRAY QUEST</div><div class="quiz-count" id="quizCount">QUESTION 1 / 8</div></div>
+          <div class="progress-track"><div class="progress-fill" id="quizProgress" style="width:12.5%"></div></div>
+          <div id="quizPlayView">
+            <div class="question-kicker" id="questionKicker">THE BASICS</div><h3 id="questionText">What does `np.array()` create?</h3>
+            <div class="answer-list" id="answerList"><button class="answer-option" type="button" data-index="0"><span class="answer-letter">A</span><span> A NumPy array</span><span class="answer-end">↗</span></button></div>
+            <p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p>
+            <button class="button button-dark quiz-next" id="quizNext" type="button" disabled>Choose an answer <span aria-hidden="true">→</span></button>
+          </div>
+          <div id="quizResultView" hidden><div class="result-medal" id="resultMedal">✦</div><div class="question-kicker">ROUND COMPLETE</div><h3 id="finalTitle">Nice work, Array Ranger!</h3><p class="final-score-line">Your score: <strong id="finalScore">0 / 8</strong></p><p id="finalMessage" class="final-message">Every round is another chance to learn.</p><button class="button button-dark quiz-next" id="restartQuiz" type="button">Play again · Shuffle <span aria-hidden="true">↻</span></button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-wrap takeaways-section">
+      <div class="eyebrow">TAKE IT WITH YOU</div><h2>Your NumPy starter kit.</h2><p class="takeaways-intro">You do not need to memorize everything at once. Start with these patterns and practice them on small arrays.</p>
+      <div class="starter-grid"><div class="starter-item"><span>01</span><div><strong>Create</strong><code>np.array([1, 2, 3])</code></div></div><div class="starter-item"><span>02</span><div><strong>Check dimensions</strong><code>arr.shape</code></div></div><div class="starter-item"><span>03</span><div><strong>Calculate</strong><code>arr.mean()</code></div></div><div class="starter-item"><span>04</span><div><strong>Select a value</strong><code>arr[0]</code></div></div></div>
+      <div class="closing-line"><div class="closing-mark">N.</div><p><strong>Curiosity in. Better code out.</strong><br><span>Keep experimenting — the best way to learn arrays is to use them.</span></p><a href="#top" class="back-top">Back to top ↑</a></div>
+    </section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-brand"><span class="brand-mark">N</span><span>numpy<span class="brand-muted">.lab</span></span></div><p>A beginner-friendly interactive learning blog about NumPy and numerical computing.</p><span class="footer-note">MADE FOR LEARNING · NO SIGN-IN REQUIRED</span></footer>
+</body>
+</html>
